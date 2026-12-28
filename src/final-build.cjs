@@ -94,7 +94,19 @@ const aliases=`)
  slider.dispatchEvent(new Event('input'))
  doc.getElementById('plan'+argument[2]).click()
  }
- if(key==='upend'&&/^(wl|al)[AB]$/.test(argument))f.contentWindow.openLift(argument)
+ if(key==='upend'&&f.contentWindow.openLift){
+ const updateLink=()=>{
+ if(f.inert||location.protocol==='file:')return
+ const next='#upend/'+f.contentWindow.currentLift()
+ if(location.hash!==next)history.replaceState(null,'',next)
+ }
+ if(!doc.body.dataset.linked){
+ for(const id of ['wheel','axle','first','second'])doc.getElementById(id).addEventListener('click',updateLink)
+ doc.body.dataset.linked='true'
+ }
+ if(/^(wl|al)[AB]$/.test(argument))f.contentWindow.openLift(argument)
+ updateLink()
+ }
  const ref=anchor||(key==='cranes'&&argument)||(key==='evidence'&&/^m\\d\\d$/.test(argument)?argument:'')
  if(ref)doc.getElementById(ref)?.scrollIntoView()
  if(key==='equipment'&&argument==='gallery'&&!doc.querySelector('dialog[open]'))doc.getElementById('gallery')?.click()

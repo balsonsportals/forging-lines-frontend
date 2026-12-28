@@ -1,5 +1,5 @@
 // Lift review shared controls. Local coordinates in m, Y is vertical in the mesh.
-let wheel=false,variant=false,finish=0
+let wheel=false,variant=false,finish=0,lastFinish=0
 const phases=wheelPress.stages
 const ix=()=>Math.min(phases.length-1,Math.floor(t*phases.length))
 const saved=[0,1.32/phases.length],plans=[false,false]
@@ -36,9 +36,9 @@ function syncPress(){
  $('basis').textContent=wheel?'Model only · WL03 travel, height and hook limits assumed. The two-mobile example on slide 4 differs from this requested pairing.':'AL01 / AL02 · 30/10 per V00. Mobile cranes proposed. 110 t as reported. Confirm mass with slide fitted. Fill, 50 mm plates and well geometry unverified.'
 }
 function changeLine(w,b=plans[+w],jump=false){
- stop();saved[+wheel]=t
+ stop();saved[+wheel]=t;if(!wheel)lastFinish=finish
  if(w!==wheel||jump){
- wheel=w;finish=0;t=jump?(wheel?1.32/phases.length:.36):saved[+w]
+ wheel=w;finish=w||jump?0:lastFinish;t=jump?(wheel?1.32/phases.length:.36):saved[+w]
  $('measureMode').innerHTML=wheel?'<option value="radius">Travel & radius</option><option value="grid">Grid offsets</option><option value="spread">Outriggers</option><option value="ties">Plate outline</option>':axleModes
  view=0;yaw=wheel?.58:.22;pitch=.48;zoom=1
  }
@@ -92,6 +92,7 @@ function showWheel(){
  const len=ctx.measureText(info).width+20
  ctx.fillStyle=hold?'#973807':ink;ctx.fillRect((W-len)/2,top-25,len,23);ctx.fillStyle='white';ctx.fillText(info,W/2,top-14)
  }
+ $('context').dataset.hold=String(hold)
  $('part').value=f.j
  $('angle').textContent=f.angle==null?(f.j+1)+'/26':f.angle+'°'
  if($('caption').textContent!==f.s.label)$('caption').textContent=f.s.label
