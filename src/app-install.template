@@ -1,0 +1,85 @@
+<meta name="theme-color" content="#006b7e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BALSONS">
+<style>
+#installRow{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:8px;min-height:40px}
+#installRow button,#appHelp button{display:inline-flex;gap:8px;align-items:center;border-radius:7px;color:#006479;padding:10px 12px;background:#e1f4f6;font-weight:650}
+#installRow button:hover,#appHelp button:hover{background:#ccebef}
+#installRow button[hidden]{display:none}
+#offlineState{font-size:12px;font-weight:600;color:#45616b}
+#offlineState[data-ready]::before{content:"";display:inline-block;margin-right:6px;border-radius:50%;width:7px;height:7px;background:#008774}
+#appHelp{width:min(92vw,410px);border:1px solid #afced3;border-radius:16px;padding:24px;color:#103746;box-shadow:0 18px 70px #102f3840}
+#appHelp::backdrop{background:#102f3880}
+#appHelp h2{margin:0 0 10px;font-size:22px}
+#appHelp p{line-height:1.6;font-size:15px}
+#appHelp button{background:#006b7e;color:white}
+#appHelp button:hover{background:#103746}
+@media(max-width:420px){#installRow{gap:7px}#installRow button{padding:10px;font-size:13px}#offlineState{font-size:11px}}
+@media(display-mode:standalone){body{padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+<script>
+;(()=>{
+ if(!['https:','http:'].includes(location.protocol))return
+ for(const [rel,href] of [['manifest','./manifest.webmanifest'],['apple-touch-icon','./icons/balsons-180.png']]){
+   const link=document.createElement('link')
+   link.rel=rel;link.href=href;document.head.append(link)
+ }
+ const standalone=matchMedia('(display-mode: standalone)')
+ let pending,accepted=false,install,help
+ function refresh(){
+   if(!install)return
+   install.hidden=standalone.matches||navigator.standalone===true||accepted
+   if(pending&&help.open)document.getElementById('appAction').textContent='Install app'
+ }
+ addEventListener('beforeinstallprompt',event=>{
+   event.preventDefault()
+   pending=event
+   refresh()
+ })
+ addEventListener('appinstalled',()=>{accepted=true;pending=null;help?.close();refresh()})
+ standalone.addEventListener('change',refresh)
+ addEventListener('DOMContentLoaded',()=>{
+   const links=document.querySelector('#start .links')
+   if(!links)return
+   links.insertAdjacentHTML('afterend',`<div id="installRow"><button type="button" id="installApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Install app</button><span id="offlineState" role="status"></span></div>
+   <dialog id="appHelp" aria-labelledby="appHelpTitle"><h2 id="appHelpTitle">Install BALSONS</h2><p id="howTo"></p><p>For offline use, wait until the home page shows <strong>Ready offline</strong>. The portal stores about 23 MB on this device.</p><button type="button" id="appAction">Got it</button></dialog>`)
+   install=document.getElementById('installApp')
+   help=document.getElementById('appHelp')
+   const state=document.getElementById('offlineState'),action=document.getElementById('appAction')
+   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+   document.getElementById('howTo').textContent=ios?'Tap Share, choose Add to Home Screen, then Add. If available, turn on Open as Web App.':/Android/i.test(navigator.userAgent)?'In Chrome, tap ⋮ and choose Install and create shortcut → Install. Some versions show Add to Home screen → Install. If you opened this link inside another app, open it in Chrome first.':'In Chrome, use the install icon in the address bar or open the ⋮ menu and choose Install BALSONS. If the option is missing, check whether the app is already installed or try a regular Chrome window.'
+   async function offer(){
+     if(!pending){action.textContent='Got it';help.showModal();return}
+     const event=pending;pending=null
+     try{
+       await event.prompt()
+       if((await event.userChoice).outcome==='accepted')accepted=true
+     }catch{action.textContent='Got it';help.showModal()}
+     refresh()
+   }
+   install.onclick=offer
+   action.onclick=()=>{help.close();if(pending)offer()}
+   refresh()
+   if(!('serviceWorker' in navigator)||!isSecureContext)return
+   state.textContent='Saving for offline use…'
+   function unavailable(){state.removeAttribute('data-ready');state.textContent='Offline copy unavailable'}
+   async function check(){
+     try{
+       const copy=await caches.match(new URL('./',location.href).href)
+       if(!copy?.ok){unavailable();return}
+       state.dataset.ready=''
+       state.textContent=navigator.onLine?'Ready offline':'Offline · Saved copy'
+     }catch{unavailable()}
+   }
+   navigator.serviceWorker.addEventListener('controllerchange',check)
+   addEventListener('online',check)
+   addEventListener('offline',check)
+   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+     if(reg.installing)reg.installing.addEventListener('statechange',event=>{
+       if(event.target.state==='redundant')check()
+     })
+     return navigator.serviceWorker.ready
+   }).then(check,unavailable)
+ })
+})()
+</script>

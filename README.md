@@ -23,3 +23,11 @@ The 858501_2 V00 schedule identifies WL03 as 80/20 and AL01 and AL02 as 30/10. T
 The MHFT-10 model follows the fitted slide described in slides 5–7 and the alignment and completion stages in slides 8–13. The 110 t input, proposed fills and steel plates, 350 t and 200 t crane classes and alternate positions have no lift approval. The separate axle sheets describe Plan A.
 
 The dedicated viewer uses src/upend.template and src/lift-view.js. Its models are shared with the main layout. The bundled graphics and comparison PDFs are pre-rendered snapshots.
+
+## Install on mobile
+
+Open https://balsonsportals.github.io/forging-lines-frontend/ in a regular Chrome tab and tap **Install app** on Home. Confirm Chrome’s prompt. If Chrome has not offered it yet, use the browser menu and select Install or Add to Home screen. On iPhone, use Share and Add to Home Screen.
+
+Wait for **Ready offline** before disconnecting. The portal caches the application and its embedded drawings, PDFs and 3D views on the device (about 23 MB). External references still need internet. Clearing site storage, storage eviction or private browsing can remove the offline copy. Reopen online to refresh it.
+
+The installation controls use HTTPS or localhost. A downloaded index.html still runs as a standalone file. Run node build.cjs after editing the source, manifest or icons. Commit both generated files, index.html and sw.js, with the changes. The worker refreshes its project-specific cache on a new release. Close and reopen the app online to pick up updates.

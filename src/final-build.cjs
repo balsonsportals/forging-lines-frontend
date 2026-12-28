@@ -121,6 +121,11 @@ s=s.replace("const aliases={","const aliases={'settings.html':'settings','wheel.
  .replace('<a href="#evidence">Sources</a></nav>','<a href="#evidence">Sources</a><a href="#wheel">MH-10000</a><a href="#press">MHFT-10</a><a href="#cranes">Lift study</a><a href="#upend">3D lift</a><a href="#drawings">Drawings</a><a href="#settings">Plans A/B</a></nav>')
 assert.ok(s.includes('window.bundle=')&&s.includes('function jump()'))
 
+s=s.replace('</head>',()=>read('app-install.template')+'</head>')
+const worker=read('service-worker.template')
+const release=require('node:crypto').createHash('sha256').update(s).update(worker)
+for(const file of ['manifest.webmanifest','icons/balsons-180.png','icons/balsons-192.png','icons/balsons-512.png','icons/maskable-512.png'])release.update(fs.readFileSync('../'+file))
+fs.writeFileSync('../sw.js',worker.replace('@@version@@',release.digest('hex').slice(0,20)).replace('@@length@@',String(Buffer.byteLength(s))))
 fs.writeFileSync('../index.html',s)
 console.log(Buffer.byteLength(s))
 
