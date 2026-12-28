@@ -1,10 +1,18 @@
 const check=(key,label,on=false)=>'<label class="check"><input type="checkbox" id="'+key+'" '+(on?'checked':'')+'>'+label+'</label>'
 const rail=(id,label,min,max,v,step=1)=>'<label>'+label+'<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+v+'" step="'+step+'"></label>'
+const drafts=new Map()
 let plan='A',liftId=5
 function workspace(){
  const l=page==='lift',time=page==='planning',tour=page==='tour',normal=!l&&!time&&!tour
+ if(l&&/^(wl|al)[ABC]$/.test(arg)){liftId=arg.startsWith('wl')?5:15;plan=arg[2]}
  const id=l?liftId:arg?getRow(arg).i:lastMachine
- const o={id,grid:true,pads:true,focus:normal&&!!arg,line:l?(id===5?1:2):0,lift:l,plan,coords:id===5?[[11,9]]:[[-5.98,4.9],[8.38,-3.37]],trial:id===5?[[0,6.76]]:[[0,6.76],[0,6.76]],step:1,time:.32,route:[],level:3,markers:records.filter(r=>['NCR','Site issue','Punch item','Safety observation'].includes(r.type)&&r.status!=='Closed').map(r=>{const m=getRow(r.machine);return [m.x/1000,m.y/1000,m.no]})}
+ const o={id,grid:true,pads:true,focus:normal&&!!arg,line:l?(id===5?1:2):0,lift:l,plan,coords:id===5?[[11,9]]:[[-5.98,4.9],[8.38,-3.37]],trial:id===5?[[0,6.76]]:[[0,6.76],[0,6.76]],step:1,time:.32,route:[],level:3,markers:records.filter(r=>['NCR','Site issue','Punch item','Safety observation'].includes(r.type)&&!['Closed','Superseded'].includes(r.status)).map(r=>{const m=getRow(r.machine);return [m.x/1000,m.y/1000,m.no,m.i]})}
+ const remember=()=>{
+ if(!l)return
+ const {time,step,coords,trial,zone,route}=o
+ drafts.set(id,{time,step,coords,trial,zone:zone||0,route})
+ }
+ if(l&&drafts.has(id))Object.assign(o,drafts.get(id))
  let tasks=schedule(),n=tasks.pos(today),tourStep=0,play
  const range='min="0" max="100" value="32"'
  const toolbar=normal?machine('which',id)+sel('line',[[0,'Dual'],[1,'Wheel'],[2,'Axle']],0,'Line')+B('focus','Focus')+B('issue','Mark issue')+B('passport','Passport')+A('layout','Erection & forging'):
@@ -28,6 +36,7 @@ function workspace(){
  function select(i){
  if(l||time||tour)return
  lastMachine=o.id=i;$('which').value=i
+ if(arg)history.replaceState(null,'','#studio/'+i)
  if(o.line&&o.line!==getRow(i).b+1){o.line=0;$('line').value=0}
  if(o.walk){studio.move('Walk');studio.move('Walk')}
  refresh()
@@ -40,7 +49,7 @@ function workspace(){
  if(tour)document.body.classList.add('show')
  studio.mount($('model'),o,{info:r=>$('annotations').innerHTML=r.map(s=>'<b>'+esc(s)+'</b>').join(''),pick:select,route:describe})
  describe()
- dispose=()=>{clearInterval(play);studio.dispose();document.body.classList.remove('show');if(tour&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+ dispose=()=>{remember();clearInterval(play);studio.dispose();document.body.classList.remove('show');if(tour&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
  for(const k of ['grid','pads','structure','measure','cut','isolate','explode','machines','track'])if($(k))$(k).onchange=()=>{
  o[k]=$(k).checked
  if(k==='track'&&o.track)studio.move('Plan')
@@ -52,6 +61,7 @@ function workspace(){
  actions.passport=()=>go('passport/'+o.id)
  actions.parts=()=>showModal('<div class="row"><h2>Illustrative components</h2>'+closeButton+'</div><ol>'+studio.parts(o.id).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')
  if(normal){
+ lastMachine=id
  $('which').onchange=e=>select(+e.target.value)
  $('line').onchange=e=>{o.line=+e.target.value;o.focus=false;o.explode=o.isolate=false;$('explode').checked=$('isolate').checked=false;studio.move('Fit');if(o.line)select(o.line===1?5:15)}
  $('level').oninput=e=>{o.level=+e.target.value;o.cut=$('cut').checked=true;refresh()}
@@ -61,22 +71,31 @@ function workspace(){
  if(time){$('basis').onchange=()=>{timed();refresh()};$('dateBar').oninput=e=>{n=+e.target.value;timed();refresh()}}
  if(l){
  lastMachine=id
- $('liftMachine').onchange=e=>{liftId=+e.target.value;render()}
- $('variant').onchange=e=>{plan=o.plan=e.target.value;out.querySelector('a[href^="#upend"]').href='#upend/'+(id===5?'wl':'al')+(plan==='B'?'B':'A');$('coords').style.display=plan==='C'?'flex':'none';refresh()}
+  const syncPlan=()=>history.replaceState(null,'','#lift/'+(liftId===5?'wl':'al')+plan)
+ syncPlan()
+ $('pose').value=o.time*100;$('zone').value=o.zone||0
+ if($('step'))$('step').value=o.step
+ o.trial.forEach((pair,i)=>pair.forEach((v,j)=>$('rig'+i+j).value=v||''))
+ $('liftMachine').onchange=e=>{liftId=+e.target.value;syncPlan();render()}
+ $('variant').onchange=e=>{plan=o.plan=e.target.value;syncPlan();out.querySelector('a[href^="#upend"]').href='#upend/'+(id===5?'wl':'al')+(plan==='B'?'B':'A');$('coords').style.display=plan==='C'?'flex':'none';refresh()}
  if($('step'))$('step').onchange=e=>{o.step=+e.target.value;refresh()}
  $('pose').oninput=e=>{o.time=e.target.value/100;refresh()}
+ $('zone').onchange=e=>e.target.value=o.zone||0
  $('zone').oninput=e=>{o.zone=Math.min(60,Math.max(0,+e.target.value));refresh()}
  o.coords.forEach((p,i)=>p.forEach((v,j)=>$('coord'+i+j).onchange=e=>{p[j]=Math.min(25,Math.max(-25,+e.target.value));e.target.value=p[j];refresh()}))
  o.trial.forEach((pair,i)=>pair.forEach((_,j)=>$('rig'+i+j).onchange=e=>{pair[j]=j?Math.min(11,Math.max(4,+e.target.value||6.76)):Math.max(0,Math.min(60,+e.target.value));e.target.value=pair[j]||'';refresh()}))
  actions.clear=()=>{o.route=[];refresh()}
- actions.saveRoute=()=>{edit(null,'Lift study',o.id);const f=$('editor').elements;f.title.value=getRow(o.id).name+' · Plan '+o.plan;f.notes.value='Illustrative only · '+(o.id===5?studio.stages[o.step]:'Monoblock')+' · pose '+Math.round(o.time*100)+'% · '+$('annotations').innerText+' · '+(o.plan==='C'?'Local X/Y m '+JSON.stringify(o.coords)+' · Boom (0 auto) / transverse support spacing · m '+JSON.stringify(o.trial):'Preset '+o.plan)+' · Zone '+(o.zone||0)+' m · Drawing-local access points m '+JSON.stringify(o.route.map(p=>p.slice(0,2).map(x=>+x.toFixed(2))))}
+ actions.saveRoute=()=>{if(play)actions.play(null,out.querySelector('[data-act="play"]'));edit(null,'Lift study',o.id);const f=$('editor').elements;f.title.value=getRow(o.id).name+' · Plan '+o.plan;f.notes.value='Illustrative only · '+(o.id===5?studio.stages[o.step]:'Monoblock')+' · pose '+Math.round(o.time*100)+'% · '+$('annotations').innerText+' · '+(o.plan==='C'?'Local X/Y m '+JSON.stringify(o.coords)+' · Boom (0 auto) / transverse support spacing · m '+JSON.stringify(o.trial):'Preset '+o.plan)+' · Zone '+(o.zone||0)+' m · Drawing-local access points m '+JSON.stringify(o.route.map(p=>p.slice(0,2).map(x=>+x.toFixed(2))))}
  }
  actions.play=(_,b)=>{
  if(play){clearInterval(play);play=null;b.textContent='Play';return}
  const step=()=>{if(time){n=n>=tasks.days?0:n+1;timed()}else{o.time=o.time>=1?0:Math.min(1,o.time+.0125);$('pose').value=o.time*100}
  refresh();if((time?n===tasks.days:o.time===1)&&play)actions.play(null,b)}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return step()
- b.textContent='Pause';play=setInterval(step,time?420:100)
+ b.textContent='Pause';play=setInterval(()=>{
+ if(modal.open||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden){actions.play(null,b);return}
+ step()
+ },time?420:100)
  }
  if(tour){
  const slide=k=>{
@@ -153,7 +172,7 @@ function render(){
  actions.create=()=>edit(null,$('filterType').value||here[0])
  if(arg==='new')edit(null,'Daily progress')
  }
- if($('restore'))$('restore').onchange=e=>{if(e.target.files[0])restore(e.target.files[0])}
+ if($('restore'))$('restore').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)restore(file)}
 }
 matchMedia('(max-width:680px)').addEventListener('change',e=>{if(page==='home'){if(e.matches)$('mobileInstall').append(slot);else $('top').insertBefore(slot,$('top').querySelector('a'))}})
 window.addEventListener('hashchange',render)

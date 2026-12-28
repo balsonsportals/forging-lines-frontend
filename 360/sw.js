@@ -1,7 +1,7 @@
 // The cache namespace belongs only to this GitHub Pages project.
 const ROOT = self.registration.scope
 const PREFIX = 'balsons-360-'
-const VERSION = 'fa8571a0d5c326320c1e'
+const VERSION = '4f6133bab4254afa6442'
 const STORE = PREFIX + VERSION
 const assets = ['manifest.webmanifest','icons/balsons-180.png','icons/balsons-192.png','icons/balsons-512.png','icons/maskable-512.png'].map(path=>new URL(path,ROOT).href)
 const indexURL = new URL('index.html',ROOT).href
@@ -13,7 +13,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
     let page=await fetch(ROOT,{cache:'no-cache'})
     if(!page.ok || !page.headers.get('content-type')?.includes('text/html'))throw Error('Portal unavailable')
     const bytes=await page.arrayBuffer()
-    if(bytes.byteLength!==22439235)throw Error('Portal version mismatch')
+    if(bytes.byteLength!==22442165)throw Error('Portal version mismatch')
     await cache.addAll(assets.map(url=>new Request(url,{cache:'reload'})))
     await cache.put(ROOT,new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}}))
     await self.skipWaiting()

@@ -92,7 +92,8 @@ function draw(){
  }
  if(o.route)line(o.route,'#0065ca',null,3,[6,3])
  }
- if(o.markers)for(const p of o.markers)line(sq(p[0],p[1],2,2),'#c54226',null,3)
+ const markers=(o.markers||[]).filter(p=>allowed(p[3])&&!o.off?.includes(p[3]))
+ if(markers.length)for(const p of markers)line(sq(p[0],p[1],2,2),'#c54226',null,3)
  if(o.opacity!=null)ctx.globalAlpha=o.opacity
  paintStations(data,c,s,m,v);ctx.globalAlpha=1
  const label=(p,str,col)=>{
@@ -101,8 +102,8 @@ function draw(){
  ctx.font='600 11px Segoe UI';ctx.textAlign='center';const w=ctx.measureText(str).width+10
  ctx.fillStyle=col;ctx.fillRect(u-w/2,q-10,w,19);ctx.fillStyle='white';ctx.fillText(str,u,q+3)
  }
- if(!walk&&!l&&!focus&&o.labels!==false)for(const p of foundationData)if(allowed(p.i)&&!o.off?.includes(p.i))label([p.x/1000,p.y/1000,5],p.no,p.i===o.id?'#a44120':'#124454')
- if(o.markers&&!walk)for(const p of o.markers)label([p[0],p[1],8],'! '+p[2],'#ae381d')
+ if(!walk&&!l&&!focus&&o.labels!==false&&(o.pads!==false||o.machines!==false))for(const p of foundationData)if(allowed(p.i)&&!o.off?.includes(p.i))label([p.x/1000,p.y/1000,5],p.no,p.i===o.id?'#a44120':'#124454')
+ if(markers.length&&!walk)for(const p of markers)label([p[0],p[1],8],'! '+p[2],'#ae381d')
  if(o.measure&&points.length&&!walk){
  const [a,b]=points;line(points,'#b23b1e',null,2);label(a,'A','#963819')
  if(b){label(b,'B','#963819');const ds=a.map((n,i)=>b[i]-n)

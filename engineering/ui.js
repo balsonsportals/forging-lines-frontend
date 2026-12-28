@@ -24,7 +24,7 @@ function route(path){if(path==='Machine-survey.pdf')return original()
 function fallback(){bundle.pages.equipment=bundle.pages.equipment.replace("location.search.includes('fallback')","true");render()}
 function embedded(){
  out.className='embed'
- const extra={sheets:B('original','Survey PDF')+B('printFrame','Print entries'),equipment:A('equipment/gallery','Gallery')+A('passport/'+lastMachine,'Passport'),layout:A('studio','Measure & cut')+A('upend','Lift views'),upend:A('lift','Trial setup C')+A('settings','Compare plans'),foundations:A('civil','Survey register')}[page]
+ const extra={sheets:B('original','Survey PDF')+B('printFrame','Print entries'),equipment:A('equipment/gallery','Gallery')+A('passport/'+lastMachine,'Passport'),layout:A('studio','Measure & cut')+A('upend','Lift views'),upend:A('lift/'+(arg.startsWith('wl')?'wl':'al')+'C','Trial setup C')+A('settings','Compare plans'),foundations:A('civil','Survey register')}[page]
  out.innerHTML=(extra?'<div class="row">'+extra+'</div>':'')+'<iframe title="'+names[page]+'"></iframe>'
  frame=out.querySelector('iframe')
  const f=frame
@@ -34,7 +34,14 @@ function embedded(){
  connect(f);const doc=f.contentDocument
  if(page==='upend'&&f.contentWindow.openLift){
  if(/^(wl|al)[AB]$/.test(arg))f.contentWindow.openLift(arg)
- for(const id of ['wheel','axle','first','second'])doc.getElementById(id).addEventListener('click',()=>history.replaceState(null,'','#upend/'+f.contentWindow.currentLift()))
+ const syncLift=()=>{
+ const key=f.contentWindow.currentLift()
+ out.querySelector('a[href^="#lift/"]').href='#lift/'+key.slice(0,2)+'C'
+ lastMachine=key.startsWith('wl')?5:15
+ history.replaceState(null,'','#upend/'+key)
+ }
+ syncLift()
+ for(const id of ['wheel','axle','first','second'])doc.getElementById(id).addEventListener('click',syncLift)
  }
  if(page==='layout'&&/^(wl|al)[AB]$/.test(arg)){
  const wheel=arg.startsWith('wl')
@@ -64,7 +71,14 @@ function showModal(markup){modal.innerHTML=markup;if(!modal.open)modal.showModal
 const closeButton=B('close','Close ×')
 let voice=null,stream=null
 function stopAudio(){if(voice?.state==='recording')voice.stop();stream?.getTracks().forEach(t=>t.stop());stream=null}
-modal.onclose=stopAudio
+modal.onclose=()=>{
+ stopAudio()
+ if(location.hash==='#field/new'){history.replaceState(null,'','#field');arg=''}
+}
+$('top').querySelector('a[href="#field/new"]').addEventListener('click',e=>{
+ e.preventDefault()
+ edit(null,'Daily progress',['civil','field','quality','safety','reports'].includes(page)?filterId||lastMachine:lastMachine)
+})
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return
  const [k,v]=b.dataset.act.split(':')

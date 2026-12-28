@@ -19,12 +19,14 @@ async function save(n){
  await p.locator('#editor button[type=submit]').click()
  await p.waitForFunction(n=>records.length===n,n)
 }
+for(let n=0;n<2;n++){await p.click('#top .primary');await p.locator('#editor').waitFor();await click('close')}
 await goto('civil/5')
 await click('new:Survey')
 await val('title','Demo station')
 await val('observedX',74505)
 await save(1)
-console.log('Survey',await p.evaluate(()=>[records[0].machine,delta(records[0])]))
+assert.deepEqual(await p.evaluate(()=>[records[0].machine,delta(records[0])]),['5',[5,null,null]])
+console.log('Survey offset passed')
 await goto('planning')
 await click('new:Activity');await val('title','Demo start');await save(2)
 await click('new:Progress update');await val('title','Demo update');await val('percent',64);await save(3)
@@ -37,7 +39,8 @@ await click('backup');const file=await (await download).path()
 await p.evaluate(async()=>write([...records],true))
 await p.setInputFiles('#restore',file)
 await p.waitForFunction(()=>records.length===4)
-await p.reload({timeout:30000});await p.waitForFunction(()=>records.length===4)
+if(live)await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:120000})
+await p.reload({timeout:120000});await p.waitForFunction(()=>records.length===4)
 console.log('Activity, progress, doc search, backup + restore passed')
 await goto('studio/15')
 for(let k of ['measure','explode','cut'])await p.check('#'+k)
@@ -61,11 +64,18 @@ for(let i of ['5','15']){
  }
  await p.selectOption('#variant','A');await p.locator('#pose').evaluate(el=>{el.value=32;el.dispatchEvent(new Event('input'))});assert.equal(await p.innerText('#annotations'),baseline)
 }
+await p.selectOption('#variant','C')
 await click('saveRoute');await save(5)
+assert.equal(await p.inputValue('#coord00'),'8')
+assert.equal(await p.inputValue('#rig00'),'31')
+assert.equal(await p.inputValue('#variant'),'C')
 console.log('Studio measurement, section, both lifts A B C, trial coordinates, playback and save study passed')
 for(let i=1;i<=17;i++){
  await goto('passport/'+i);assert.equal(await p.inputValue('#passMachine'),String(i))
- await goto('equipment/'+i);await p.frameLocator('iframe').locator('#detail #photo img').waitFor({state:'attached'})
+ await goto('equipment/'+i)
+ const img=p.frameLocator('iframe').locator('#detail #photo img')
+ await img.waitFor({state:'attached'})
+ assert.ok(await img.evaluate(async(el,i)=>{await el.decode();return el.naturalWidth>0&&el.src===window.parent.bundle.images[String(i).padStart(2,'0')]},i))
 }
 console.log('17 QR passports and machine details opened')
 for(const w of [1440,390]){
@@ -74,6 +84,10 @@ for(const w of [1440,390]){
  await goto('upend/'+k)
  await p.frameLocator('iframe').locator('#steps button:nth-child(2)').click()
  assert.equal(await p.evaluate(()=>document.querySelector('iframe').contentWindow.currentLift()),k)
+ await p.locator('a[href^="#lift/"]').click()
+ await p.locator('#variant').waitFor()
+ assert.equal(await p.inputValue('#liftMachine'),k.startsWith('wl')?'5':'15')
+ assert.equal(await p.inputValue('#variant'),'C')
  }}
 console.log('4 embedded lifts at two widths passed')
 assert.deepEqual(errors,[])

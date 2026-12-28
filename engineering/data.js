@@ -72,8 +72,12 @@ function edit(id,type='Daily progress',mid=['field','civil','quality','safety'].
  e.preventDefault()
  try{
  const fields=Object.fromEntries([...new FormData(form)].filter(([,v])=>typeof v==='string'))
+ if(id&&records.some(a=>a.activity===id)&&(fields.type!=='Activity'||fields.machine!==r.machine))throw Error('This activity has linked progress. Keep its machine and record type or remove the updates first.')
  if(fields.end&&fields.start>fields.end)throw Error('Finish must follow start.')
  if(fields.type==='Progress update'&&!fields.activity)throw Error('Create an activity first.')
+ const submit=form.querySelector('button[type=submit]')
+ if(submit.disabled)return
+ submit.disabled=true
  const item={id:id||crypto.randomUUID(),modified:new Date().toISOString(),...fields,signature:dirty?sig.toDataURL():signature,recording}
  for(const k of ['photo','attachment']){
  const file=f[k].files[0]
@@ -84,7 +88,7 @@ function edit(id,type='Daily progress',mid=['field','civil','quality','safety'].
  }
  await write([item]);demo=false;lastMachine=+fields.machine;modal.close();if(page==='field'&&arg==='new')history.replaceState(null,'','#field')
  render();toast('Saved on this device')
- }catch(err){$('formError').textContent=err.message}
+ }catch(err){form.querySelector('button[type=submit]').disabled=false;form.querySelector('#formError').textContent=err.message}
  }
 }
 function delta(r){
@@ -120,7 +124,18 @@ const common={
 async function restore(file){
  try{const a=JSON.parse(await file.text())
  if(a.format!=='balsons360-1'||!Array.isArray(a.records)||a.records.some(r=>!r||!Object.values(r).every(v=>v==null||typeof v==='string')||!/^([a-f0-9-]{36})$/.test(r.id)||!types.includes(r.type)||!rows[+r.machine-1]||typeof r.modified!=='string'||typeof r.title!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.date)||!statuses.includes(r.status)||r.type==='Activity'&&(!Number.isFinite(Date.parse(r.start))||!Number.isFinite(Date.parse(r.end))||r.start>r.end)))throw Error('Invalid backup')
+ const validDay=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&day(s,0)===s
+ const seen=new Set()
+ for(const r of a.records){
+ if(seen.has(r.id)||!validDay(r.date)||!Number.isFinite(Date.parse(r.modified))||r.due&&!validDay(r.due)||r.type==='Activity'&&(!validDay(r.start)||!validDay(r.end)))throw Error('Invalid dates or duplicate IDs in backup')
+ seen.add(r.id)
+ }
  const changes=a.records.filter(r=>!pick(r.id)||r.modified>pick(r.id).modified)
+ const merged=new Map([...records,...changes].map(r=>[r.id,r]))
+ for(const r of merged.values())if(r.type==='Progress update'){
+ const task=merged.get(r.activity)
+ if(!task||task.type!=='Activity'||task.machine!==r.machine||!r.percent?.trim()||!(+r.percent>=0&&+r.percent<=100))throw Error('Backup contains an invalid progress update. Check its activity, machine and percentage.')
+ }
  if(confirm('Merge '+changes.length+' new or newer records? Matching older copies will be replaced.')){await write(changes);render();toast('Backup merged')}
  }catch(e){toast(e.message)}
 }
