@@ -50,7 +50,7 @@ footer>span{flex:1}
 </style>
 </head>
 <body>
-<header><a class="brand" href="#home"><i></i>BALSONS <b>×</b> SCHULER</a>
+<header><a class="brand" href="#home" aria-label="BALSONS home"><img src="@@logo@@" alt="BALSONS" width="1024" height="451"></a>
 <nav aria-label="Portal sections"><a href="#home">Home</a><a href="#layout">3D layout</a><a href="#foundations">Foundations</a><a href="#equipment">Equipment</a><a href="#sheets">Field sheets</a><a href="#evidence">Sources</a></nav>
 <div hidden id="actions"><button id="pdf">Original PDF ↓</button><button id="print">Print with entries</button></div>
 <small>Offline edition</small></header>
@@ -59,13 +59,18 @@ footer>span{flex:1}
 <div class="wrap">
 <div class="hero">
 <div>
-<div class="eyebrow">JUPITER &nbsp; / &nbsp; ENGINEERING PORTAL</div>
+<div class="eyebrow">JUPITER &nbsp; / &nbsp; SCHULER &nbsp; / &nbsp; ENGINEERING</div>
 <h1>Wheel &amp; axle<br><span>forging lines</span></h1>
 <div class="stats">17 machine groups<em></em>11 wheel<em></em>6 axle</div>
 <div class="links"><a href="#layout">Open 3D layout <svg viewBox="0 0 24 24"><path d="M3 12H21M14 5l7 7-7 7"/></svg></a><a href="#equipment/gallery">View gallery</a></div>
 </div>
 <figure><img id="plantImage" alt="Illustrative isometric view of both forging lines and overhead cranes"><figcaption>Both lines · Compact illustration</figcaption></figure>
 </div>
+<section class="studies" aria-label="Press erection studies">
+<div class="study"><span>WHEEL &nbsp; / &nbsp; 05</span><h2>MH-10000 · Plate press</h2><div><a href="#wheel">Assembly review</a><a href="#upend/wlA">3D lift ↗</a><a href="#layout/wl5-1">26 steps</a></div></div>
+<div class="study"><span>AXLE &nbsp; / &nbsp; 15</span><h2>MHFT-10 · Monoblock</h2><div><a href="#press">Assembly review</a><a href="#upend/alA">3D lift ↗</a><a href="#drawings">Drawings</a></div></div>
+<div class="study"><span>BOTH PRESSES</span><h2>Crane setup alternatives</h2><div><a href="#settings">Compare plans A / B ↗</a><a href="#cranes">Lift study</a></div></div>
+</section>
 <div class="cards">
 <a href="#foundations"><div><svg viewBox="0 0 28 28"><path d="M2 10l12-6 12 6-12 6zM2 14l12 6 12-6M2 18l12 6 12-6M8 7l12 6M20 7l-12 6"/></svg></div><h2>Foundations</h2><p>Grid lines, centres and offsets in mm</p></a>
 <a href="#equipment"><div><svg viewBox="0 0 28 28"><path d="M4 24h20M5 24V6h18v18M5 11h18M9 11v10h10V11M12 11v5h4v-5M10 6V3h8v3M9 18h10"/></svg></div><h2>Machine library</h2><p>17 models, equipment details and scope</p></a>

@@ -51,7 +51,17 @@ for(const key of ['upend','cranes','drawings','press'])bundle.pages[key]=bundle.
 const machines=require('./foundation-data.js')
 const opts=['Wheel','Axle'].map((line,b)=>'<optgroup label="'+line+' line">'+machines.filter(m=>m.b===b).map(m=>'<option value="'+m.no+'">'+m.no+' · '+m.name.replaceAll('&','&amp;')+'</option>').join('')+'</optgroup>').join('')
 let s=originals[0]
-s=s.slice(0,s.indexOf('</head>'))+read('final-home.template').replace('__OPTIONS__',opts)+s.slice(s.indexOf('<script>\n\'use strict\''))
+const logo='data:image/jpeg;base64,'+fs.readFileSync('balsons-logo.jpg','base64')
+const theme=read('balsons-theme.template')
+for(const [id,html] of Object.entries(bundle.pages)){
+ // Preserve drawing, status and safety colours. Only change interface colours in styles.
+ bundle.pages[id]=html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi,css=>css
+ .replace(/#(?:006[a-f0-9]6[0-9a-f]|00736b|007468|00776f|00766c|00746c|007b70|00796f|006960)\b/gi,'#006c80')
+ .replace(/#(?:e1efeb|e3efec|e5efef|d8eae6|d9efea)\b/gi,'#def1f5')
+ .replace(/#(?:153a43|12353d|12343f|173843|153944|143943)\b/gi,'#103746'))
+ .replace('<i></i>BALSONS <b>×</b> SCHULER','<span style="color:inherit;font-size:12px;letter-spacing:1px">JUPITER / SCHULER</span>')
+}
+s=s.slice(0,s.indexOf('</head>'))+read('final-home.template').replace('__OPTIONS__',opts).replace('@@logo@@',logo).replace('</head>',theme+'<link rel="icon" href="'+logo+'"></head>')+s.slice(s.indexOf('<script>\n\'use strict\''))
 s=s.replace("const home='layout'","const home='home'").replace(data(originals[0]),()=>JSON.stringify(bundle).replaceAll('<','\\u003c'))
 s=s.replace("const aliases=",`const start=document.getElementById('start'),station=document.getElementById('station')
 document.getElementById('plantImage').src=bundle.images[18]
@@ -97,9 +107,6 @@ const aliases=`)
 .replace('document.title=title+', "document.title=(key==='home'?'Wheel & axle forging lines':title)+")
 s=s.replace("const aliases={","const aliases={'settings.html':'settings','wheel.html':'wheel','drawings.html':'drawings','upend.html':'upend','cranes.html':'cranes','press.html':'press',")
  .replace('<a href="#evidence">Sources</a></nav>','<a href="#evidence">Sources</a><a href="#wheel">MH-10000</a><a href="#press">MHFT-10</a><a href="#cranes">Lift study</a><a href="#upend">3D lift</a><a href="#drawings">Drawings</a><a href="#settings">Plans A/B</a></nav>')
- .replace('<div class="cards">','<a href="#settings" style="display:block;background:#006861;color:white;white-space:normal;margin-bottom:10px;border-radius:8px">Compare crane setups · Plan A / B for both presses →</a><div style="margin-bottom:12px;background:#144b75;color:white;border-radius:9px;display:flex;flex-wrap:wrap;justify-content:space-between"><a href="#wheel" style="white-space:normal">WHEEL &nbsp; / &nbsp; 05 &nbsp; MH-10000 · 80 t EOT + 100 t mobile →</a><a href="#layout/wl5-1">26 steps in 3D →</a></div><div style="margin:0 0 16px;background:#153b44;color:white;border-radius:9px"><a href="#press" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;white-space:normal"><span style="color:#86e2d3">AXLE &nbsp; / &nbsp; 15</span><span>MHFT-10 · Monoblock erection</span><span style="margin-left:auto">Review 13 slides →</span></a><a href="#drawings" style="display:block;background:#006960;color:white;white-space:normal">Client drawings · 350 t + 200 t · Five dimensioned sheets →</a><a href="#upend" style="display:block;background:#fbe8c6;color:#603709;white-space:normal;border-radius:0 0 8px 8px">3D Lift · Both presses · Plans A and B →</a></div><div class="cards">')
- .replace('</style>\n</head>', '</style>\n</head>')
- .replace('</head>','<style>@media(max-width:1390px){header small{display:none}nav{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;flex:1}nav a{font-size:12px;padding:10px 0}}@media(max-width:1150px){header small{display:none}header{gap:8px}nav a{padding-inline:3px}}@media(max-width:650px){nav a{font-size:10px;padding:9px 0;min-width:0;white-space:normal}nav{gap:0}header{gap:0}}</style></head>')
 assert.ok(s.includes('window.bundle=')&&s.includes('function jump()'))
 
 fs.writeFileSync('../index.html',s)
