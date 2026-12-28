@@ -63,7 +63,12 @@ const fill=make(()=>{
  for(let k=-1.4;k<1.45;k+=.2)box(x+k,0,0,.025,.005,3,0x99753d)
  }
 })
-for(const a of cranes)carrier(a)
+function setup(b){
+ cranes[0].x=b?-8.48:-5.98
+ cranes[1].x=b?10.88:8.38
+ for(const a of cranes)carrier(a)
+}
+setup(false)
 function carrier(a){
  const {col}=a,x=0,z=0
  a.plates=[];a.local=rotated(a.x,a.z,a.yaw);a.base=transform(make(()=>{
@@ -121,11 +126,11 @@ function crane(a,point){
  link([1.39,2.53,s*.42],[(1.39+b[0])*.5,(2.53+b[1])*.5,s*.42],.29,.3,col)
  }
  cyl(reach,high,-.47,.39,.94,col,2)
- const hook=point[1]+1.55+(a.wheel?0:smooth(.91,1)*(a.name==='A'?3:10.4))
+ const hook=a.hold?high-1.4:point[1]+1.55+(a.wheel?0:smooth(.91,1)*(a.name==='A'?3:10.4))
  for(let d of [-.14,.14])link([reach,high,d],[reach,hook,d],.054,.055,dark)
  box(reach,hook-.18,0,.42,.58,.47,col)
  cyl(reach,hook-.22,-.18,.19,.36,base,2)
- if(a.wheel||t<=.91)link([reach,hook-.24,0],[reach,point[1],0],.078,.078,0x6b4c26)
+ if(!a.hold&&(a.wheel||t<=.91))link([reach,hook-.24,0],[reach,point[1],0],.078,.078,0x6b4c26)
  })
  return transform(upper,rotated(x,z,ang))
 }
@@ -157,5 +162,5 @@ const rotary={x:-22.5,y:-12,r:8.3,geo:make(()=>{
  for(let k=0;k<11;k++)cyl((4.3+k*.35)*cos(a),.085,(4.3+k*.35)*sin(a),.05,.014,0x687d80,0,5)
  }
 })}
-return {carrier,crane,fill,rotary,well,cranes,pitRot,rotated,transform,make,sample,seat}
+return {setup,carrier,crane,fill,rotary,well,cranes,pitRot,rotated,transform,make,sample,seat}
 })()

@@ -32,7 +32,7 @@ function liftMeasures(ctx,project,W,H,S,state,mode,top,bottom,arcs=true){
  }
  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]
  const fmt=x=>Math.round(x*1000).toLocaleString('en-US')
- const detail=mode==='grid'?(small?'15/G mm   A −4,980 / +31,900   B +9,380 / +23,630':'Grid 15/G   ·   X / Y mm      A  −4,980 / +31,900      B  +9,380 / +23,630      Press  +1,000 / +27,000'):
+ const detail=mode==='grid'&&cs[0].x < -7?'15/G mm   A −7,480 / +31,900   B +11,880 / +23,630':mode==='grid'?(small?'15/G mm   A −4,980 / +31,900   B +9,380 / +23,630':'Grid 15/G   ·   X / Y mm      A  −4,980 / +31,900      B  +9,380 / +23,630      Press  +1,000 / +27,000'):
  mode==='ties'?(small?'15/G mm · X −4,000 / +1,000 / +6,000 · Y +27,000':'Grid 15/G   ·   X mm     Fill I −4,000     Press +1,000     Fill II +6,000     /     Y +27,000'):
  mode==='spread'?(small?'Jacks  6,760 × 6,740 mm   ·   A 38°   B 0°':'Jack centres   ·   6,760 across × 6,740 mm along   ·   A 38° / B 0° from +Y'):
  mode==='plates'?(small?'1,440 × 1,440 × 50 mm  ·  Fill 3,000 × 3,000':'8 plates   ·   1,440 × 1,440 × 50 mm    /    Proposed fill I & II   ·   3,000 × 3,000 mm each'):

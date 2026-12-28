@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Axle line · MHFT-10 erection</title>
+<title>Press lifts · Wheel and axle</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#173941;background:#edf2ef;font:14px "Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;min-height:620px}
 header,nav,.row,.controls,.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header{justify-content:space-between;padding:12px 2vw;background:white;border-bottom:1px solid #cedad7}small{font-size:11px;color:#006b65;font-weight:700;letter-spacing:1.3px}h1{font-size:23px;margin:4px 0 0;letter-spacing:-.6px}
@@ -15,15 +15,22 @@ footer{background:white;padding:11px 2vw 12px;border-top:1px solid #c9d8d4}foote
 #liftTools button[aria-pressed=true]{background:#006b62;color:white}#measureMode:focus-visible{outline:3px solid #bc5700}#measureText{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #bar:has(#liftTools:not([hidden])){flex-wrap:wrap}
 @media(max-width:700px){#liftTools button,#measureMode{padding:5px;font-size:11px}}
+
+header{gap:9px;padding:8px 2vw}#pair{font-size:17px}header nav{gap:4px}header a,header button{font-size:12px;padding:8px}#form{font-weight:600;color:#855007}
+#context{font-weight:600;font-size:13px;color:#193d43;text-align:center;margin-top:5px}
+#steps button[hidden],select[hidden]{display:none}select{max-width:100%;font:600 12px Segoe UI;color:#164550;border:1px solid #aac4c1;border-radius:6px;padding:6px}
+footer{padding:7px 2vw}#caption{min-width:120px}#basis{font-size:12px}
+@media(max-width:820px){header{gap:5px;justify-content:center}header>div:first-child{display:flex;align-items:center;gap:8px}#pair{font-size:14px;margin:0}header button,header a{font-size:11px;padding:6px}#form{font-size:11px}#context,#basis{font-size:11px}#steps button{font-size:10px}#scrub{min-width:70px}.row select{max-width:65%;font-size:11px}#caption{width:auto;min-width:70px}.row{justify-content:center}body{min-height:720px}footer{padding:6px}}
 </style>
-<header><div><small>AXLE LINE A &nbsp; / &nbsp; #15 &nbsp; / &nbsp; REPORTED 110 t</small><h1>MHFT-10 · 350 t + 200 t</h1></div>
-<nav><a href="cranes.html">Floor &amp; well study</a><a href="press.html">OEM sequence</a><a href="index.html">Full layout</a></nav></header>
-<main><canvas tabindex="0" aria-label="Illustrative dual crane lift on the axle grid. Drag or use arrows to orbit. Plus and minus zoom. F fits."></canvas>
+<header><div><small id="identity"></small><h1 id="pair"></h1></div>
+<div class="row"><button id="axle">MHFT-10</button><button id="wheel">MH-10000</button><button id="first">Plan A</button><button id="second">Plan B</button><span id="form"></span></div>
+<nav class="links"><a href="settings.html">Compare</a><a id="source" href="press.html">Evidence</a><a id="full" href="index.html">Full layout</a></nav></header>
+<main><canvas tabindex="0" aria-label="Illustrative crane lift on the selected press grid. Drag or use arrows to orbit. Plus and minus zoom. F fits."></canvas>
 <div class="legend"><span id="liftTools"><button id="measureSwitch" aria-pressed="true">Dimensions</button><select id="measureMode" aria-label="Crane dimension layer"><option value="radius">Radii</option><option value="grid">Grid offsets</option><option value="ties">Press &amp; fills</option><option value="spread">Outriggers</option><option value="plates">Plates &amp; fill</option></select><span role="note" id="measureText"></span></span><label><input type="checkbox" id="areas" checked>Setup areas</label><label><input type="checkbox" id="arcs" checked>Working radii</label><label><input type="checkbox" id="grid" checked>Grid &amp; axes</label><label><input type="checkbox" id="machines">Adjacent machines</label></div>
 <div class="controls" id="views"><button>3D</button><button>Plan</button><button>Elevation</button><button>Well</button><button>Axle line</button><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Fit</button><button>Plates</button></div></main>
-<footer><div class="row"><strong id="caption" aria-live="polite"></strong><button id="run">Play</button><input id="scrub" type="range" min="0" max="1000" step="1" aria-label="Erection progress"><b id="angle"></b><button id="speed">1×</button><button id="reset">Reset</button></div>
-<div id="steps"><button>Horizontal</button><button>Rotate</button><button>Upright</button><button>Over well</button><button>Seated</button></div>
-<p>Proposed manipulator fill · 8 steel plates, 50 mm thick · Plan sizes assumed. Crane positions, radii, connections, well shape and motion are schematic. No rated reach, clearance or load checks. Do not use for lifting.</p></footer>
+<footer><div class="row"><strong id="caption" aria-live="polite"></strong><select id="part" aria-label="Wheel assembly step"></select><select id="after" aria-label="Axle completion view"></select><button id="run">Play</button><input id="scrub" type="range" min="0" max="1000" step="1" aria-label="Erection progress"><b id="angle"></b><button id="speed">1×</button><button id="reset">Reset</button></div>
+<div id="steps"><button>Horizontal</button><button>Rotate</button><button>Upright</button><button>Over well</button><button>Seated</button><button hidden></button><button hidden></button></div><div id="context"></div><p id="basis"></p>
+<p>Illustrative only · No verified capacity, clearance or lift approval.</p></footer>
 @@libs@@
 <script>
 (()=>{
@@ -47,11 +54,14 @@ function shape(points,color,fill,width=1,dash=[]){
  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
  if(color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
 }
+const occupied=[]
 function tag(x,y,z,str,col,off=0){
  let [a,b]=project(x,z,y);b+=off
  ctx.font='600 '+(W<580?10:12)+'px Segoe UI,Arial';ctx.textAlign='center';ctx.textBaseline='middle'
  let w=ctx.measureText(str).width+14
- if(a<w/2||a>W-w/2||b<38||b>H-48)return
+ if(a<w/2||a>W-w/2||b<document.querySelector('.legend').offsetHeight+42||b>H-$('views').offsetHeight-22)return
+ if(occupied.some(([x,y,l])=>Math.abs(a-x)<(w+l)/2+4&&Math.abs(b-y)<23))return
+ occupied.push([a,b,w])
  ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(a-w/2,b-10,w,20,4);ctx.fill()
  ctx.fillStyle='white';ctx.fillText(str,a,b)
 }
@@ -63,15 +73,18 @@ const blocks=pads.filter(p=>p.r.i!==13).map(({x,z,r})=>({x,y:z,geo:transform(mak
 const dimensions=()=>$('measureSwitch').getAttribute('aria-pressed')==='true'
 $('measureSwitch').onclick=()=>{$('measureSwitch').setAttribute('aria-pressed',!dimensions());draw()}
 $('measureMode').onchange=()=>{$('measureSwitch').setAttribute('aria-pressed','true');if($('measureMode').value==='radius')$('arcs').checked=true;draw()}
+@@review@@
 function draw(){
  W=cv.clientWidth;H=cv.clientHeight
  if(!W||!H)return
  const d=Math.min(devicePixelRatio,2)
  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H)
+ occupied.length=0
+ if(wheel)return showWheel()
  const c=cos(yaw),s=sin(yaw),m=sin(pitch),v=cos(pitch)
  const detail=view===8,wide=view===4,focus=view===3||detail
- const center=detail?5:wide?-9:focus?0:-2,cz=wide?-5:focus?0:-3,cy=detail?.35:focus?3:wide?5:7
+ const center=detail?cranes[1].plates[1][0]:wide?-9:focus?0:-2,cz=detail?cranes[1].plates[1][2]:wide?-5:focus?0:-3,cy=detail?.35:focus?3:wide?5:7
  S=zoom*Math.min((W-18)/(detail?4.8:wide?68:focus?17:43),(H-88)/(detail?3.7:wide?43:focus?17:32))
  project=(x,z,y=0)=>[W/2+S*((x-center)*c-(z-cz)*s),H/2+S*(((x-center)*s+(z-cz)*c)*m-(y-cy)*v)]
  const measuring=dimensions()&&$('measureMode').value!=='radius'
@@ -79,7 +92,7 @@ function draw(){
  const add=geo=>data.push({x:0,y:0,geo})
  const {frame,equipment,attachments,deg,stage}=mhftLift.sample(t)
  add(mhftLift.fill);add(well);add(frame)
- equipment.forEach(add)
+ if(finish)axEnd.slice(0,finish).forEach(add);else equipment.forEach(add)
  if($('machines').checked)data.push(...neighbors)
  const floor=(x,z,w,h)=>[[x-w/2,0,z-h/2],[x+w/2,0,z-h/2],[x+w/2,0,z+h/2],[x-w/2,0,z+h/2]]
  shape(floor(-1,-7,64,40),'#b1c8c5','#dee9e6')
@@ -94,7 +107,7 @@ function draw(){
  }
  shape([[-33,0,0],[31,0,0]],rust,null,1.65,[15,4,2,4]);shape([[0,0,-27],[0,0,13]],rust,null,1.65,[15,4,2,4])
  }
- for(const a of cranes){
+ if(!finish)for(const a of cranes){
  const {x,z,r,angle,tone}=a
  if($('areas').checked){
  shape(floor(0,0,8.85,10.45).map(p=>a.local(...p)),tone,tone+'24',1.6,[6,3])
@@ -109,49 +122,54 @@ function draw(){
  
  planeOffset=(center*s+cz*c)*m-cy*v;sideOffset=center*c-cz*s
  paintStations(data,c,s,m,v)
- if(!focus&&!dimensions())for(const a of cranes){
+ if(!finish&&!focus&&!dimensions())for(const a of cranes){
  tag(a.x,0,a.z+5.7,a.name+' · '+a.rating+' t',a.tone,11)
 
  }
  if(!focus&&view!==2)tag(-22.5,.1,-12,'RHF base · approx.',ink,11)
- if(detail&&dimensions())tag(5,.08,1.06,'B2 · Steel · 50 mm',ink,12)
+ if(detail&&dimensions()&&!finish)tag(center,.08,cz,'B2 · Steel · 50 mm',ink,12)
  if(!measuring&&!detail&&view!==2)tag(0,0,3,'#15 · Well',ink,12)
  if(wide&&!measuring)for(const p of pads)tag(p.x,0,p.z,p.r.no,ink,15)
 
  if(!dimensions())$('arcs').disabled=true;else $('arcs').disabled=false
- if(dimensions())liftMeasures(ctx,project,W,H,S,{attachments},detail?'plates':$('measureMode').value,document.querySelector('.legend').offsetHeight+12,55,$('arcs').checked)
+ if(!finish&&dimensions())liftMeasures(ctx,project,W,H,S,{attachments},detail?'plates':$('measureMode').value,document.querySelector('.legend').offsetHeight+12,55,$('arcs').checked)
  else $('measureText').textContent=''
  $('angle').textContent=deg+'°'
 
- const label=['Horizontal · Slide fitted','Monoblock rotating','Upright · Transfer','Lowering into well','Seated · Concept only'][stage]
+ $('after').value=finish
+ $('after').options[0].text=finish?'Seated':'Lift sequence'
+ setNote(finish?'Slide '+(8+finish)+' · Post-seating illustration. Access and temporary supports unverified.':stage===0?'Slides 5–7 · Slide secured inside the monoblock before upending.':stage<3?'Slide 7 · Rotation and crane positions are illustrative.':'Slide 8 · Customer X/Y axes and elevation mark required. Alignment precedes grout.')
+ const label=finish?after[finish]:['Horizontal · Slide fitted','Monoblock rotating','Upright · Transfer','Lowering into well','Seated · Concept only'][stage]
  if($('caption').textContent!==label)$('caption').textContent=label
- $('scrub').value=Math.round(t*1000)
+ $('scrub').value=Math.round(t*1000);$('scrub').setAttribute('aria-valuetext',label)
  Array.from($('steps').children).forEach((e,i)=>e.setAttribute('aria-pressed',i===stage))
  $('views').lastElementChild.setAttribute('aria-pressed',detail)
  Array.from($('views').children).slice(0,5).forEach((e,i)=>e.setAttribute('aria-pressed',i===view))
 }
 function stop(){playing=false;cancelAnimationFrame(raf);$('run').textContent=reduced.matches?'Step':'Play'}
-function seek(v){stop();t=lim(v);draw()}
+function seek(v){stop();finish=0;t=lim(v);draw()}
 function tick(now){
  if(!playing)return
- t=lim(t+Math.min(140,now-last)*speed/24000);last=now
+ t=lim(t+Math.min(140,now-last)*speed/(wheel?135200:24000));last=now
  if(t===1)stop()
  draw();if(playing)raf=requestAnimationFrame(tick)
 }
 const poses=[0,.34,.56,.75,1]
 $('run').onclick=()=>{
  if(playing)return stop()
+ if(wheel&&reduced.matches)return seek(((ix()+1)%phases.length+.5)/phases.length)
  if(reduced.matches)return seek(poses.find(v=>v>t)??0)
- if(t>=1)t=0
+ finish=0;if(t>=1)t=0
  playing=true;last=performance.now();$('run').textContent='Pause';raf=requestAnimationFrame(tick)
 }
 function motion(){stop();$('run').textContent=reduced.matches?'Step':'Play'}
 reduced.onchange=motion
-$('scrub').oninput=e=>seek(e.target.value/1000)
+$('scrub').oninput=e=>seek(e.target.value/(wheel?26000:1000))
 $('reset').onclick=()=>seek(0)
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=speed+'×'}
-Array.from($('steps').children).forEach((b,i)=>b.onclick=()=>seek(poses[i]))
+Array.from($('steps').children).forEach((b,i)=>b.onclick=()=>seek(wheel?(groups[i]+.32)/phases.length:poses[i]))
 function camera(i){
+ if(i===8&&!wheel&&finish)finish=0
  if(i===5||i===6)zoom=Math.min(4,Math.max(.5,zoom*(i===6?1.22:1/1.22)))
  else{
  view=i===7?0:i;zoom=1;yaw=i===8?.32:[.22,0,0,-.34,.13][view];pitch=i===8?.44:[.48,PI/2,.06,.66,.79][view]
@@ -170,6 +188,16 @@ cv.onkeydown=e=>{
  if(['f','F','+','=','-'].includes(e.key))camera(e.key==='-'?5:e.key.toLowerCase()==='f'?7:6)
 }
 document.onvisibilitychange=()=>{if(document.hidden)stop()}
+phases.forEach((p,i)=>$('part').add(new Option((i+1)+' · '+p.label,i)))
+after.forEach((name,i)=>$('after').add(new Option(name,i)))
+$('part').onchange=()=>seek((Number($('part').value)+.32)/phases.length)
+$('after').onchange=()=>{stop();finish=Number($('after').value);t=1;if(view===8)camera(0);else draw()}
+$('axle').onclick=()=>changeLine(false)
+$('wheel').onclick=()=>changeLine(true)
+$('first').onclick=()=>changeLine(wheel,false)
+$('second').onclick=()=>changeLine(wheel,true)
+window.openLift=code=>changeLine(code.startsWith('wl'),code.endsWith('B'),true)
+syncPress()
 new ResizeObserver(draw).observe(cv);motion();draw()
 })()
 </script></html>

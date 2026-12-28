@@ -27,6 +27,7 @@ let jobs=[],beat=0,playing=false,follow=false,rate=1,frame=0,last=0,live=null,po
 // Keep the detailed mechanism meshes for forging. Erection uses one rigid assembly.
 const pressJob={i:15,b:1,g:0,stage:2,title:'MHFT-10 monoblock',hydraulic:true}
 const wheelJobs=moving?wheelPress.stages.map((s,g)=>({i:5,g,b:0,stage:2,wheel:true,title:s.label})):[]
+let wheelB=false,axleB=false
 let wheelPose=null,wheelClose=false
 const sequence=moving?yard.all.flatMap(o=>o.i===5?(o.g===0?wheelJobs:[]):o.i!==15?[o]:o.g===0?[pressJob]:[]):[]
 const context=moving?yard.all.filter(o=>o.b===1&&o.i!==15&&o.i!==13).map(o=>{
@@ -90,6 +91,7 @@ function loadSequence(){
 function frameState(){
  if(!moving)return
  erection=null;wheelPose=null;opening=null
+ $('alternates').hidden=true
  if(forging){$('wheelSteps').hidden=true;$('measureText').textContent='';$('liftTools').hidden=true;$('pressSteps').hidden=true;return processState()}
  const count=Math.floor(beat)-1,full=beat>=jobs.length+1
  live=jobs[count]??null
@@ -106,7 +108,7 @@ function frameState(){
  if(!live?.wheel)wheelClose=false
  if(live?.wheel){
  wheelPose=wheelPress.frame(live.g+(reduced.matches?.98:u))
- poseNow={px:wp.x,pz:wp.y+(wheelClose?0:2)}
+ poseNow={px:wp.x,pz:wp.y+(wheelClose?0:plan?5.29:2)}
  $('wheelPhase').value=live.g
  press($('wheelDims'),$('dims').checked);press($('wheelClose'),wheelClose)
  for(const geo of wheelPose.equipment)sceneParts.push({x:wp.x,y:wp.y,geo})
@@ -126,7 +128,13 @@ function frameState(){
  poseNow=live?yard.pose(live,u,prev(live.crane),later(live.crane)):null
  if(live)sceneParts.push({...live,x:poseNow.dx,y:poseNow.dz,alt:poseNow.dy})
  }
- const desc=wheelPose?'#05 · '+wheelPose.s.label+(wheelPose.angle==null?'':' · '+wheelPose.angle+'°')+' · p. '+wheelPose.s.slides:erection?'#15 · MHFT-10 · A + B · '+['Horizontal','Rotating','Upright','Lowering','Seated'][erection.stage]+' · '+erection.deg+'°':live?[(count+1)+'/'+jobs.length,live.crane.code,'#'+String(live.i).padStart(2,'0')+(cv.clientWidth>830?' '+foundationData[live.i-1].name:''),live.title,reduced.matches?'Seated':poseNow.phase].join(' · '):full?'Assembled view · '+rows.filter(r=>shown(r.b)).length+' groups':'Civil · Foundation grid'
+ if(wheelPose||erection){
+ $('alternates').hidden=false
+ const b=wheelPose?wheelB:axleB
+ press($('planA'),!b);press($('planB'),b)
+ $('setting').textContent=wheelPose?'80 t EOT + 100 t mobile · '+(b?'−X':'+X'):'350 t + 200 t · '+(b?'Wider':'Base')
+ }
+ const desc=wheelPose?'#05 · '+wheelPose.s.label+(wheelPose.picks.length&&wheelPress.rigs[0].limit?' · HOLD':'')+(wheelPose.angle==null?'':' · '+wheelPose.angle+'°')+' · p. '+wheelPose.s.slides:erection?'#15 · MHFT-10 · A + B · '+['Horizontal','Rotating','Upright','Lowering','Seated'][erection.stage]+' · '+erection.deg+'°':live?[(count+1)+'/'+jobs.length,live.crane.code,'#'+String(live.i).padStart(2,'0')+(cv.clientWidth>830?' '+foundationData[live.i-1].name:''),live.title,reduced.matches?'Seated':poseNow.phase].join(' · '):full?'Assembled view · '+rows.filter(r=>shown(r.b)).length+' groups':'Civil · Foundation grid'
  if($('liftCaption').textContent!==desc){
  $('liftCaption').textContent=desc
  for(let el of $('list').children)el.classList.toggle('live',+el.dataset.id===live?.i)
@@ -134,7 +142,7 @@ function frameState(){
  }
  $('beat').value=beat
  $('beat').setAttribute('aria-valuetext',desc)
- const warning=wheelPose?'MH-10000 · Model only · Crane type, supports and hook loads unverified':erection?'Proposed fill · 8 × 50 mm plates · Support and capacity unverified':'Schematic foundations, lifts and rigging · No field verification'
+ const warning=wheelPose?(wheelPose.picks.length&&wheelPress.rigs[0].limit?'HOLD · EOT travel exceeded · Both hooks disconnected':'Model only · Load share, clearance and capacity unverified'):erection?'Proposed fill · 8 × 50 mm plates · Support and capacity unverified':'Schematic foundations, lifts and rigging · No field verification'
  const footer=document.querySelector('footer span')
  if(footer.textContent!==warning)footer.textContent=warning
  if(full&&follow)followOff()
@@ -186,6 +194,12 @@ function controls(){
  $('measureMode').onchange=()=>{if(!$('dims').checked)$('dims').click();else draw()}
  wheelJobs.forEach((job,i)=>$('wheelPhase').add(new Option((i+1)+' / '+wheelJobs.length+' · '+job.title,i)))
  $('wheelPhase').onchange=()=>{pause();let k=jobs.indexOf(wheelJobs[0])+1;stopAt=k+wheelJobs.length-.001;position(k+Number($('wheelPhase').value)+.5)}
+ for(const [i,id] of ['planA','planB'].entries())$(id).onclick=()=>{
+ pause()
+ if(wheelPose)wheelPress.setup(wheelB=!!i)
+ else if(erection)mhftLift.setup(axleB=!!i)
+ draw()
+ }
  $('wheelDims').onclick=()=>$('dims').click()
  $('wheelClose').onclick=()=>{wheelClose=!wheelClose;follow=true;press($('trackLift'),true);dx=dy=0;zoom=1;draw()}
  $('wheelLift').onclick=()=>{
@@ -248,7 +262,7 @@ function rails(){
  }
  }
  if(wheelPose){
- for(const a of wheelPress.rigs)if(wheelPose.picks.length){
+ for(const a of wheelPress.rigs)if(!a.eot&&wheelPose.picks.length){
  const x=74.5+a.x,y=17.21+a.z
  path(box(x-4.4,y-5.2,8.8,10.4).map(p=>project(...p)),a.tone+'22',a.tone,1,[6,4])
  }
@@ -469,8 +483,8 @@ function draw(){
  if(rigVisible&&!pivot)S*=thin?.92:.89
  const tracking=follow&&live&&(!reduced.matches||erection||wheelPose)
  if(cells)S=zoom*Math.min((W-30)/(mode===1?52:36),(H-42)/22)
- if(tracking)S=(wheelPose?Math.min((W-18)/(wheelClose?17:46),(H-62)/(wheelClose?21:39)):erection?Math.min((W-14)/39,(H-70)/32):forging?Math.min(W/14,H/11):Math.min(W/25,H/26))*zoom
- project=(x,y,z=0)=>{x-=cells?(mode===1?86:58):tracking?poseNow.px:pivot?pivot.x:(x0+x1)/2;y-=cells?(mode===1?17:72):tracking?poseNow.pz:pivot?pivot.y:(y0+y1)/2-3;if(cells)z-=3;else if(tracking)z-=forging?2.85:8;else if(pivot)z-=pivot.station.h*.45;else if(rigVisible)z-=7;return [W/2+dx+S*(x*c-y*s),H/2+dy+S*((x*s+y*c)*m-z*v)]}
+ if(tracking)S=(wheelPose?Math.min((W-18)/(wheelClose?17:53),(H-(wheelClose?62:plan?128:85))/(wheelClose?21:plan?45:46)):erection?Math.min((W-14)/39,(H-70)/32):forging?Math.min(W/14,H/11):Math.min(W/25,H/26))*zoom
+ project=(x,y,z=0)=>{x-=cells?(mode===1?86:58):tracking?poseNow.px:pivot?pivot.x:(x0+x1)/2;y-=cells?(mode===1?17:72):tracking?poseNow.pz:pivot?pivot.y:(y0+y1)/2-3;if(cells)z-=3;else if(tracking)z-=forging?2.85:wheelPose&&!wheelClose?10:8;else if(pivot)z-=pivot.station.h*.45;else if(rigVisible)z-=7;return [W/2+dx+S*(x*c-y*s),H/2+dy+S*((x*s+y*c)*m-z*v)]}
  const data=rows.filter(r=>shown(r.b)),grid=$('grid').checked,dims=$('dims').checked
  const pp=(p,col)=>path(p.map(t=>project(...t)),col)
  for(let i=0;i<2;i++)if(shown(i))pp(box(x0,bays[i].start,x1-x0,bays[i].end-bays[i].start),i?'#ede9dd84':'#d9e9e687')
@@ -604,13 +618,19 @@ function wheelOverlay(state){
  if(state.picks.length){
  for(const [i,a] of wheelPress.rigs.entries()){
  const [x,y,z]=state.picks[i],O=pos(a.x,a.z),q=pos(x,z)
+ if(a.eot){
+ const col=a.limit?'#ac330d':a.tone
+ path([O,pos(a.x,a.z,18)],null,col,1,[4,3]);ring(O,3,col,light)
+ text([W/2-Math.min(W*.24,114),36],a.limit?'EOT · TRAVEL HOLD':'EOT · Y '+(17.21+a.z).toFixed(2)+' m',light,thin?10:12,col)
+ continue
+ }
  path([O,q],null,a.tone,1.8,[6,3]);path([q,pos(x,z,y)],null,a.tone,1,[3,3])
  ring(O,3,a.tone,light);ring(q,3,a.tone,light)
  text([W/2+(i?1:-1)*Math.min(W*.24,114),36],a.name+' · R ≈ '+a.r.toFixed(2)+' m',light,thin?10:12,a.tone)
  }
  }
  if(state.picks.length&&!thin){
- text([W/2,57],'Model only · L / R from 17/M   X −12.50 / +9.50 m   Y +26.21 m   ·   Jacks 6.76 × 6.74 m',ink,11,light)
+ text([W/2,57],'Mobile from 17/M   X '+(wheelB?'−12.50':'+9.50')+' m   Y +26.21 m   ·   Model jacks 6.76 × 6.74 m',ink,11,light)
  }
  if(state.angle!=null)text([W/2,H-34],'14,050 × 4,780 mm   ·   47,000 kg / plate   ·   preliminary',light,thin?10:12,ink)
  else if(thin&&state.picks.length)text([W/2,H-34],'Model jacks 6.76 × 6.74 m · Unverified',ink,10,light)

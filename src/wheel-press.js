@@ -2,8 +2,34 @@
 const wheelPress=(()=>{
 const {make,transform,rotated,carrier,crane}=mhftLift
 const blue=0x1866ae,edge=0x0c4077,light=0x5998c9,grey=0x84969e,black=0x213b4d,chrome=0xd0e1e5,amber=0xf1a32a
-const rigs=[{x:-11,z:9,name:'L',tone:'#994600',col:0xeda320},{x:11,z:9,name:'R',tone:'#006a61',col:0x108d83}]
-for(const a of rigs){a.yaw=0;a.wheel=true;carrier(a)}
+// Requested equipment classes. All coordinates describe the illustration only.
+const bridge={name:'EOT',tone:'#894500',rating:80,eot:true}
+const mobile={name:'Mobile',tone:'#006a61',rating:100,col:0x108d83,z:9,wheel:true,yaw:0}
+const rigs=[bridge,mobile]
+function setup(b){mobile.x=b?-11:11;carrier(mobile)}
+setup(false)
+function overhead([x,h,z]){
+ const lo=1-17.21,hi=44-17.21,mid=(hi+lo)/2,H=18
+ const trolley=Math.max(lo+.85,Math.min(hi-.85,z))
+ Object.assign(bridge,{x,z:trolley,limit:Math.abs(trolley-z)>.001||h+1.55>H-.25})
+ return make(()=>{
+ for(const d of [-1,1]){
+ const end=mid+d*21.5
+ box(0,H-.2,end,38,.28,.26,black)
+ for(const u of [-18,0,18])box(u,0,end,.17,H-.2,.17,grey)
+ box(x,H+.08,end,3.6,.46,.76,edge)
+ box(x+d*.87,H+.47,mid,.62,.86,43,amber)
+ for(const y of [H+.45,H+1.29])box(x+d*.87,y,mid,.78,.09,43,0xffc455)
+ for(let i=0;i<20;i++)box(x+d*1.2,H+.53,lo+.7+i*2.16,.06,.75,.09,0xbe721c)
+ }
+ box(x,H+1.38,trolley,2.94,.26,1.6,black)
+ box(x,H+1.64,trolley,2.17,.68,1.24,amber)
+ const hook=bridge.limit?H-1.3:h+1.2
+ for(const d of [-1,1])cyl(x+d*.17,hook,trolley,.038,H+1.38-hook,black,0,8)
+ box(x,hook-.25,trolley,.65,.55,.39,bridge.limit?0xb33b20:amber)
+ if(!bridge.limit)cyl(x,h,z,.06,hook-h,black,0,8)
+ })
+}
 const both=fn=>{for(const d of [-1,1])fn(d)}
 const stages=[],add=(label,slides,geo,kind='',arg=0)=>stages.push({label,slides,geo:make(geo),kind,arg})
 const floor=make(()=>{
@@ -109,8 +135,16 @@ function frame(t){
  if(["insert","roll"].includes(a.kind)||a.label==="Extension bridge")y+=1.15
  if(geo.length)items.push(x||y||z?transform(geo,rotated(x,z,0,y)):geo)
  }
- const equipment=picks.length?rigs.flatMap((a,i)=>[a.base,crane(a,picks[i])]):[]
+ // Keep the mobile pick on its own side when mirroring the floor study.
+ if(picks.length&&mobile.x<0&&s.kind!=='plate')picks.reverse()
+ if(s.kind==='plate'&&picks.length&&mobile.x<0)for(const p of picks)p[0]*=-1
+ const equipment=[]
+ if(picks.length){
+ equipment.push(overhead(picks[0]))
+ mobile.hold=bridge.limit
+ equipment.push(mobile.base,crane(mobile,picks[1]))
+ }
  return {items,equipment,picks,angle,j,s}
 }
-return {frame,stages,rigs,assembled:frame(stages.length).items}
+return {setup,frame,stages,rigs,assembled:frame(stages.length).items}
 })()
