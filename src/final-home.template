@@ -1,0 +1,79 @@
+<style>
+body{background:#f3f5f3;color:#16343e}
+header{background:#102f38;gap:2vw;padding:0 3vw}
+.brand{padding:0;display:flex;align-items:center;font-size:15px;letter-spacing:.3px;font-weight:750;color:white}
+.brand i{width:18px;height:17px;transform:skew(-20deg);border-inline:5px solid #5dd2be;margin-right:12px}
+.brand b{margin:0 7px;color:#81acae;font-weight:500}
+nav a{padding:18px 13px 15px}
+nav a[aria-current]{background:#1c4049}
+#start{height:100%;overflow:auto;background:linear-gradient(#f9faf7,#ecf0ee)}
+#start[hidden]{display:none}
+.wrap{margin:auto;width:min(92%,1320px);padding:0 0 24px}
+.hero{display:grid;grid-template-columns:43% 57%;align-items:center;padding:14px 0;min-height:350px}
+.eyebrow,.rev{font:700 11px/1.4 'Segoe UI',Arial;letter-spacing:1.9px;color:#006e67}
+.eyebrow:before{content:'';display:inline-block;width:30px;height:3px;background:#d88b23;vertical-align:middle;margin-right:10px}
+h1{font-size:clamp(43px,5vw,76px);line-height:1.015;letter-spacing:-.052em;margin:20px 0;font-weight:680}
+h1 span{color:#00736b}
+.stats{color:#415f65;font-size:15px;display:flex;gap:13px;align-items:center}
+.stats em{height:14px;border-right:1px solid #9aafac}
+.links{display:flex;align-items:center;gap:10px;margin:28px 0 6px}
+.links a,#finder a{display:inline-flex;gap:16px;align-items:center;background:#006b62;color:white;border-radius:7px;padding:13px 18px;font-size:14px}
+.links a+a,#finder a{background:transparent;border:1px solid #a8bcb9;color:#173d43}
+.links a:first-child:hover{background:#144842}
+.links a+a:hover,#finder a:hover{background:#d8eae6}
+figure{position:relative;margin:0;background:radial-gradient(#bfcfca 0.75px,transparent 1px) center/19px 19px;border-radius:14px}
+#plantImage{display:block;width:100%;max-height:clamp(360px,49vh,530px);object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 72% 63%,black 64%,transparent 100%)}
+figure figcaption{position:absolute;bottom:3%;right:3%;color:#475e65;font:600 11px/1.2 'Segoe UI';letter-spacing:.6px;background:#f5f7f4;padding:5px}
+#start svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cards a{display:block;background:white;border:1px solid #d0dcd9;border-radius:12px;padding:19px 21px;white-space:normal;box-shadow:0 3px 7px #1d383c05}
+.cards a:hover{border-color:#00736b;box-shadow:0 3px 12px #16394113}
+.cards a>div{display:flex;align-items:center;justify-content:space-between;color:#257069}
+.cards a>div svg:first-child{width:29px!important;height:29px!important;stroke-width:1.45!important}
+.cards h2{margin:15px 0 6px;font-size:19px;letter-spacing:-.4px}
+.cards p{margin:0;color:#50666b;font-size:14px;font-weight:400;line-height:1.45}
+#finder{display:flex;align-items:center;gap:10px;margin-top:20px;padding:16px 20px;background:#e1eae7;border-radius:10px}
+#finder label{font-weight:650;font-size:15px;margin-right:8px}
+select{flex:1;min-width:0;border:1px solid #bacdc9;background:white;border-radius:6px;padding:11px;font:14px 'Segoe UI',Arial;color:#16343e}
+#finder a{padding:10px 15px;font-size:13px}
+#finder a:first-of-type{background:#173c44;color:white}
+footer{display:flex;gap:16px;justify-content:space-between;color:#425d62;font-size:12px;align-items:center;margin-top:17px}
+footer button{padding:6px 0;color:#00695f}
+footer button:hover{background:transparent;text-decoration:underline}
+footer>span{flex:1}
+.rev{font-size:10px;letter-spacing:1px}
+@media(max-width:1130px){small{display:none}header{padding:0 1.5vw;gap:1vw}nav a{padding:15px 9px;font-size:12px}.brand{font-size:13px}.cards a{padding:16px}}
+@media(max-width:940px){header{flex-wrap:wrap;justify-content:center;gap:0}.brand{padding:10px 0}nav{flex:1 0 100%;justify-content:center;gap:0}nav a{padding:10px}#actions{padding:5px}.hero{grid-template-columns:46% 54%}.links a{padding:11px;font-size:13px;gap:6px}.cards{grid-template-columns:repeat(2,1fr)}#finder{flex-wrap:wrap}select{flex-basis:65%}.stats{font-size:13px;gap:7px}}
+@media(max-width:700px){.brand{display:none}header{padding:0}nav{justify-content:space-evenly}nav a{font-size:clamp(10px,2.6vw,13px);padding:14px 1px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:26px 0 10px}h1{font-size:clamp(38px,10vw,54px);margin:12px 0 16px}.links{margin:18px 0 10px}.links a{padding:12px 14px}.cards{gap:8px}.cards a{padding:12px}.cards h2{font-size:16px;margin:9px 0 3px}.cards p{font-size:12px}figure{background:none}figure figcaption{font-size:10px;bottom:0}#plantImage{height:clamp(180px,58vw,270px)}#finder{padding:12px;gap:8px;margin-top:12px}select{flex-basis:100%}#finder a{flex:1;padding:9px 4px;justify-content:center;font-size:12px}footer{display:block;line-height:1.6}footer span{display:block}.eyebrow{font-size:10px}}
+@media(max-width:560px){nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}nav a{font-size:13px;padding:10px 1px}.hero{padding-top:18px}.eyebrow{font-size:10px}.eyebrow:after{content:"BALSONS × SCHULER";display:block;letter-spacing:.5px;font-size:14px;color:#19343c;margin:9px 0 0}}
+@media(max-width:370px){.links a{padding:11px 9px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#home"><i></i>BALSONS <b>×</b> SCHULER</a>
+<nav aria-label="Portal sections"><a href="#home">Home</a><a href="#layout">3D layout</a><a href="#foundations">Foundations</a><a href="#equipment">Equipment</a><a href="#sheets">Field sheets</a><a href="#evidence">Sources</a></nav>
+<div hidden id="actions"><button id="pdf">Original PDF ↓</button><button id="print">Print with entries</button></div>
+<small>Offline edition</small></header>
+<main>
+<section id="start" aria-label="Project home">
+<div class="wrap">
+<div class="hero">
+<div>
+<div class="eyebrow">JUPITER &nbsp; / &nbsp; ENGINEERING PORTAL</div>
+<h1>Wheel &amp; axle<br><span>forging lines</span></h1>
+<div class="stats">17 machine groups<em></em>11 wheel<em></em>6 axle</div>
+<div class="links"><a href="#layout">Open 3D layout <svg viewBox="0 0 24 24"><path d="M3 12H21M14 5l7 7-7 7"/></svg></a><a href="#equipment/gallery">View gallery</a></div>
+</div>
+<figure><img id="plantImage" alt="Illustrative isometric view of both forging lines and overhead cranes"><figcaption>Both lines · Compact illustration</figcaption></figure>
+</div>
+<div class="cards">
+<a href="#foundations"><div><svg viewBox="0 0 28 28"><path d="M2 10l12-6 12 6-12 6zM2 14l12 6 12-6M2 18l12 6 12-6M8 7l12 6M20 7l-12 6"/></svg></div><h2>Foundations</h2><p>Grid lines, centres and offsets in mm</p></a>
+<a href="#equipment"><div><svg viewBox="0 0 28 28"><path d="M4 24h20M5 24V6h18v18M5 11h18M9 11v10h10V11M12 11v5h4v-5M10 6V3h8v3M9 18h10"/></svg></div><h2>Machine library</h2><p>17 models, equipment details and scope</p></a>
+<a href="#sheets"><div><svg viewBox="0 0 28 28"><path d="M6 3h11l5 5v17H6zM17 3v6h5M10 13h8M10 17h8M10 21h4"/></svg></div><h2>Field sheets</h2><p>Civil survey report and editable records</p></a>
+<a href="#evidence"><div><svg viewBox="0 0 28 28"><path d="M14 7Q9 3 3 5v17q6-2 11 2 5-4 11-2V5q-6-2-11 2v17M6 10l5 1M6 14l5 1M17 11l5-1M17 15l5-1"/></svg></div><h2>Sources &amp; rights</h2><p>OEM references, model fidelity and gaps</p></a>
+</div>
+<div id="finder"><label for="station">Find a machine</label><select id="station">__OPTIONS__</select><a id="model">Open model</a><a id="sheet">Field sheet</a><a id="source">Sources</a></div>
+<footer><div class="rev">710037124 &nbsp; / &nbsp; REV D</div><span>Illustrative models and foundations. Field verification pending. Do not use for setting out or lifting.</span><button id="downloadReport">Survey PDF ↓</button></footer>
+</div>
+</section>
+</main>

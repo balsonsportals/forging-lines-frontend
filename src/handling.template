@@ -1,0 +1,18 @@
+<section id="handling"><small>AXLE HANDLING &nbsp; / &nbsp; KREI-MA 1664-00-20-00 &nbsp; / &nbsp; SHEETS 1–2</small>
+<h2>Shuttle foundations and M101 supports</h2>
+<aside><b>Local coordinates only.</b> Sheet 1 shows 45,000 mm between A and B. The axle grid in 710037124 D spans 40,000 mm from G to B. Obtain a common origin, axis directions and matching revision before overlaying supports or checking outrigger conflicts. This drawing gives no crane bearing approval.</aside>
+<figure><div class="drawing"><svg viewBox="0 0 900 335" style="min-width:660px" role="img" aria-label="Local plan in millimetres. CC101 and CC102 beam pairs are separated by 4000. M101 support group centres are 5500 apart.">
+<defs><g id="kRails" fill="#196e6b"><rect width="275" height="15" y="72.5"/><rect width="275" height="15" y="152.5"/></g>
+<g id="kSupport" fill="#9c500e"><rect x="-22" y="-45" width="44" height="90" fill="#fae6ce" stroke="#ab682a"/>
+<circle cx="-15" cy="-37.5" r="3"/><circle cy="-37.5" r="3"/><circle cx="15" cy="-37.5" r="3"/><circle cx="-15" cy="37.5" r="3"/><circle cy="37.5" r="3"/><circle cx="15" cy="37.5" r="3"/><path d="M-24 0H24M0 -46V46" stroke="#95520c" stroke-dasharray="6 3"/></g></defs>
+<path d="M450 16V322 M38 120H853" stroke="#526a72" stroke-dasharray="10 4 2 4"/>
+<use href="#kRails" x="75"/><use href="#kRails" x="550"/>
+<use href="#kSupport" x="312.5" y="245"/><use href="#kSupport" x="587.5" y="245"/>
+<path d="M75 43H825M75 34V66M350 34V66M550 34V66M825 34V66M850 80V160M835 80H858M835 160H858M312.5 295V311M587.5 295V311M312.5 303H587.5" stroke="#344e5b" fill="none"/>
+<g text-anchor="middle" font-size="16"><text x="212" y="33">5,500</text><text x="450" y="33" style="paint-order:stroke;stroke:white;stroke-width:6">4,000</text><text x="687" y="33">5,500</text><text x="212" y="110">CC101</text><text x="687" y="110">CC102</text><text transform="translate(878 120) rotate(-90)">1,600</text><text x="211" y="250">M101</text><text x="450" y="325">5,500</text></g>
+</svg></div><figcaption>Redrawn from sheet 2 · mm · diagram only. Teal indicates proposed HE-B 300 beams. Amber shows M101 anchor groups. Shading does not define concrete edges.</figcaption></figure>
+<div class="pair"><div><h3>Shuttle reference lines</h3><p>Beam ends lie 2,000 mm either side of the local centre. The inner loading and unloading marks lie 2,300 mm either side. The 4,600 mm station spacing differs from the 4,000 mm beam gap.</p></div>
+<div><h3>M101 support groups</h3><p>Group centres lie at ±2,750 mm. The first anchor row is 1,750 mm from the shuttle axis. The pattern spans 600 × 1,500 mm. Detail A shows the shear key interface. Confirm the section and level before setting out.</p></div></div>
+<p><b>Drawing reconciliation.</b> The overview labels the far handling unit M102. The notes and sheet 2 electrical reference use M103. Confirm the designation against CC103. Sheet 1 lists 4,500 mm M101 support distance while the drawn anchor groups span 5,500 mm. Confirm which datums each describes. The CRT101 roller table and CC103 remain separate from the CC101/102 detail.</p>
+<p><b>Scope.</b> The drawing proposes embedded beams for CRT101 and the three shuttles. It assigns foundation work and grouting to the customer and hammer bolts to KREI-MA. The ±10 mm axis and height notes apply to the indicated foundation groups only. The equipment load groups do not establish allowable outrigger reactions.</p>
+<p>Drawing stamp 07.05.2025 · Local review alongside register #17. The drawing does not establish a one-to-one match with every item in that register group. Existing site ties remain provisional.</p></section>

@@ -1,0 +1,175 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axle line · MHFT-10 erection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173941;background:#edf2ef;font:14px "Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;min-height:620px}
+header,nav,.row,.controls,.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header{justify-content:space-between;padding:12px 2vw;background:white;border-bottom:1px solid #cedad7}small{font-size:11px;color:#006b65;font-weight:700;letter-spacing:1.3px}h1{font-size:23px;margin:4px 0 0;letter-spacing:-.6px}
+button,a{background:white;border:1px solid #bdd1cb;border-radius:7px;padding:9px 13px;cursor:pointer;color:#193d43;text-decoration:none;font:600 13px "Segoe UI",Arial}
+button:hover,a:hover{border-color:#006a61}button[aria-pressed=true],#run{background:#153a43;color:white;border-color:#153a43}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #d67b14;outline-offset:-3px}
+main{min-height:0;position:relative;background:radial-gradient(ellipse,#fafbf9,#e5ede9);overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.legend{position:absolute;top:10px;left:2%;right:2%;justify-content:center;gap:5px 18px;font-size:12px;font-weight:600}.legend label{cursor:pointer;background:#ffffffdc;border-radius:5px;padding:5px}
+input{accent-color:#007468;vertical-align:middle}.controls{position:absolute;bottom:9px;left:0;right:0;justify-content:center;gap:4px}.controls button{padding:7px 11px}
+footer{background:white;padding:11px 2vw 12px;border-top:1px solid #c9d8d4}footer>div{max-width:1050px;margin:auto}.row{justify-content:space-between}#scrub{flex:1;min-width:80px}#run{min-width:68px;background:#006d65}#steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:7px auto}#steps button{padding:6px 2px;border-color:transparent}#steps button[aria-pressed=true]{background:#ffe5b0;color:#683e00}p{margin:6px 0 0;color:#774408;text-align:center;font-size:13px}#caption{min-width:215px}#angle{font-variant-numeric:tabular-nums}
+@media(max-width:710px){body{min-height:690px}h1{font-size:18px}header{padding:8px}button,a,#steps button,.controls button{font-size:11px;padding:8px 6px}nav{gap:5px}.legend{gap:3px;font-size:11px;top:4px}.legend label{padding:3px}#caption{width:100%;text-align:center}p{font-size:11px}.row{gap:4px}.controls{bottom:5px}#run{min-width:50px}}
+
+#liftTools:not([hidden]){display:inline-flex;align-items:center;border:1px solid #bfcecb;background:white;border-radius:8px;padding:2px;gap:3px}#liftTools button,#measureMode{font:600 12px "Segoe UI",Arial;color:#143943;background:white;border:0;padding:8px;border-radius:6px;cursor:pointer}
+#liftTools button[aria-pressed=true]{background:#006b62;color:white}#measureMode:focus-visible{outline:3px solid #bc5700}#measureText{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#bar:has(#liftTools:not([hidden])){flex-wrap:wrap}
+@media(max-width:700px){#liftTools button,#measureMode{padding:5px;font-size:11px}}
+</style>
+<header><div><small>AXLE LINE A &nbsp; / &nbsp; #15 &nbsp; / &nbsp; REPORTED 110 t</small><h1>MHFT-10 · 350 t + 200 t</h1></div>
+<nav><a href="cranes.html">Floor &amp; well study</a><a href="press.html">OEM sequence</a><a href="index.html">Full layout</a></nav></header>
+<main><canvas tabindex="0" aria-label="Illustrative dual crane lift on the axle grid. Drag or use arrows to orbit. Plus and minus zoom. F fits."></canvas>
+<div class="legend"><span id="liftTools"><button id="measureSwitch" aria-pressed="true">Dimensions</button><select id="measureMode" aria-label="Crane dimension layer"><option value="radius">Radii</option><option value="grid">Grid offsets</option><option value="ties">Press &amp; fills</option><option value="spread">Outriggers</option><option value="plates">Plates &amp; fill</option></select><span role="note" id="measureText"></span></span><label><input type="checkbox" id="areas" checked>Setup areas</label><label><input type="checkbox" id="arcs" checked>Working radii</label><label><input type="checkbox" id="grid" checked>Grid &amp; axes</label><label><input type="checkbox" id="machines">Adjacent machines</label></div>
+<div class="controls" id="views"><button>3D</button><button>Plan</button><button>Elevation</button><button>Well</button><button>Axle line</button><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Fit</button><button>Plates</button></div></main>
+<footer><div class="row"><strong id="caption" aria-live="polite"></strong><button id="run">Play</button><input id="scrub" type="range" min="0" max="1000" step="1" aria-label="Erection progress"><b id="angle"></b><button id="speed">1×</button><button id="reset">Reset</button></div>
+<div id="steps"><button>Horizontal</button><button>Rotate</button><button>Upright</button><button>Over well</button><button>Seated</button></div>
+<p>Proposed manipulator fill · 8 steel plates, 50 mm thick · Plan sizes assumed. Crane positions, radii, connections, well shape and motion are schematic. No rated reach, clearance or load checks. Do not use for lifting.</p></footer>
+@@libs@@
+<script>
+(()=>{
+'use strict'
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d')
+const moving=true,selected=null,PI=Math.PI,cos=Math.cos,sin=Math.sin
+let W,H,S,project,playing=false,t=0,view=0,yaw=.22,pitch=.48,zoom=1,last,raf,speed=1
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let planeOffset=0,sideOffset=0
+function outsideOpening(x,y,z,c,s,m,v){
+ const h=((y+.5)/ratio-H/2)/S+planeOffset
+ if(z*m-h*v>=-.015)return false
+ const lateral=((x+.5)/ratio-W/2)/S+sideOffset,forward=h/m
+ const X=lateral*c+forward*s,Z=forward*c-lateral*s
+ return Math.abs(X*cos(pitRot)+Z*sin(pitRot))>2.93||Math.abs(-X*sin(pitRot)+Z*cos(pitRot))>2.03
+}
+@@raster@@
+const ink='#173943',sea='#006e69',rust='#a14b0c'
+function shape(points,color,fill,width=1,dash=[]){
+ ctx.beginPath();points.forEach(([x,y,z],i)=>{const p=project(x,z,y);i?ctx.lineTo(...p):ctx.moveTo(...p)})
+ if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+ if(color){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
+}
+function tag(x,y,z,str,col,off=0){
+ let [a,b]=project(x,z,y);b+=off
+ ctx.font='600 '+(W<580?10:12)+'px Segoe UI,Arial';ctx.textAlign='center';ctx.textBaseline='middle'
+ let w=ctx.measureText(str).width+14
+ if(a<w/2||a>W-w/2||b<38||b>H-48)return
+ ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(a-w/2,b-10,w,20,4);ctx.fill()
+ ctx.fillStyle='white';ctx.fillText(str,a,b)
+}
+const {well,cranes,pitRot,rotated,transform,make}=mhftLift
+const lim=x=>Math.min(1,Math.max(0,x))
+const neighbors=yard.all.filter(o=>o.b===1&&o.i!==15&&o.i!==13).map(o=>({...o,x:-57,y:-72}))
+const pads=foundationData.filter(r=>r.b===1&&r.i!==15).flatMap(r=>(r.i===13?[52,62]:[r.x/1000]).map(x=>({x:x-57,z:r.y/1000-72,r})))
+const blocks=pads.filter(p=>p.r.i!==13).map(({x,z,r})=>({x,y:z,geo:transform(make(()=>box(0,-.38,0,r.w,.39,r.h,0xb6c5c3)),rotated(0,0,r.angle*PI/180))}))
+const dimensions=()=>$('measureSwitch').getAttribute('aria-pressed')==='true'
+$('measureSwitch').onclick=()=>{$('measureSwitch').setAttribute('aria-pressed',!dimensions());draw()}
+$('measureMode').onchange=()=>{$('measureSwitch').setAttribute('aria-pressed','true');if($('measureMode').value==='radius')$('arcs').checked=true;draw()}
+function draw(){
+ W=cv.clientWidth;H=cv.clientHeight
+ if(!W||!H)return
+ const d=Math.min(devicePixelRatio,2)
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=W*d;cv.height=H*d}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H)
+ const c=cos(yaw),s=sin(yaw),m=sin(pitch),v=cos(pitch)
+ const detail=view===8,wide=view===4,focus=view===3||detail
+ const center=detail?5:wide?-9:focus?0:-2,cz=wide?-5:focus?0:-3,cy=detail?.35:focus?3:wide?5:7
+ S=zoom*Math.min((W-18)/(detail?4.8:wide?68:focus?17:43),(H-88)/(detail?3.7:wide?43:focus?17:32))
+ project=(x,z,y=0)=>[W/2+S*((x-center)*c-(z-cz)*s),H/2+S*(((x-center)*s+(z-cz)*c)*m-(y-cy)*v)]
+ const measuring=dimensions()&&$('measureMode').value!=='radius'
+ const data=[...blocks,mhftLift.rotary]
+ const add=geo=>data.push({x:0,y:0,geo})
+ const {frame,equipment,attachments,deg,stage}=mhftLift.sample(t)
+ add(mhftLift.fill);add(well);add(frame)
+ equipment.forEach(add)
+ if($('machines').checked)data.push(...neighbors)
+ const floor=(x,z,w,h)=>[[x-w/2,0,z-h/2],[x+w/2,0,z-h/2],[x+w/2,0,z+h/2],[x-w/2,0,z+h/2]]
+ shape(floor(-1,-7,64,40),'#b1c8c5','#dee9e6')
+ if($('grid').checked){
+ for(let k=11;k<=18;k++){
+ const x=8*(k-15)+4*Math.max(0,k-16)-1
+ shape([[x,0,-27],[x,0,13]],'#8aa7a6',null,1,[8,5])
+ if(!measuring||wide)tag(x,0,view===1?6:8,String(k),k===15?ink:'#557478')
+ }
+ for(const [i,l] of [...'GFEDCB'].entries()){
+ const z=-27+i*8;shape([[-33,0,z],[31,0,z]],'#8aa7a6',null,1,[8,5]);if(!measuring||wide)tag(wide?-32:-21,0,z,l,'#557478')
+ }
+ shape([[-33,0,0],[31,0,0]],rust,null,1.65,[15,4,2,4]);shape([[0,0,-27],[0,0,13]],rust,null,1.65,[15,4,2,4])
+ }
+ for(const a of cranes){
+ const {x,z,r,angle,tone}=a
+ if($('areas').checked){
+ shape(floor(0,0,8.85,10.45).map(p=>a.local(...p)),tone,tone+'24',1.6,[6,3])
+ for(let k=-3;k<=3;k++)shape([[k,0,-5],[k+1,0,5]].map(p=>a.local(...p)),tone+'33',null)
+ }
+ if(dimensions()&&$('arcs').checked&&$('measureMode').value==='radius'){
+ const arc=Array.from({length:91},(_,k)=>[x+r*cos(angle+(k-45)*.022),.03,z+r*sin(angle+(k-45)*.022)])
+ shape(arc,tone,null,1.8,[6,4]);shape([[x,.03,z],arc[45]],tone,null,2,[9,3,2,3])
+ shape([arc[45],attachments[a===cranes[0]?0:1]],tone+'99',null,1,[3,4])
+ }
+ }
+ 
+ planeOffset=(center*s+cz*c)*m-cy*v;sideOffset=center*c-cz*s
+ paintStations(data,c,s,m,v)
+ if(!focus&&!dimensions())for(const a of cranes){
+ tag(a.x,0,a.z+5.7,a.name+' · '+a.rating+' t',a.tone,11)
+
+ }
+ if(!focus&&view!==2)tag(-22.5,.1,-12,'RHF base · approx.',ink,11)
+ if(detail&&dimensions())tag(5,.08,1.06,'B2 · Steel · 50 mm',ink,12)
+ if(!measuring&&!detail&&view!==2)tag(0,0,3,'#15 · Well',ink,12)
+ if(wide&&!measuring)for(const p of pads)tag(p.x,0,p.z,p.r.no,ink,15)
+
+ if(!dimensions())$('arcs').disabled=true;else $('arcs').disabled=false
+ if(dimensions())liftMeasures(ctx,project,W,H,S,{attachments},detail?'plates':$('measureMode').value,document.querySelector('.legend').offsetHeight+12,55,$('arcs').checked)
+ else $('measureText').textContent=''
+ $('angle').textContent=deg+'°'
+
+ const label=['Horizontal · Slide fitted','Monoblock rotating','Upright · Transfer','Lowering into well','Seated · Concept only'][stage]
+ if($('caption').textContent!==label)$('caption').textContent=label
+ $('scrub').value=Math.round(t*1000)
+ Array.from($('steps').children).forEach((e,i)=>e.setAttribute('aria-pressed',i===stage))
+ $('views').lastElementChild.setAttribute('aria-pressed',detail)
+ Array.from($('views').children).slice(0,5).forEach((e,i)=>e.setAttribute('aria-pressed',i===view))
+}
+function stop(){playing=false;cancelAnimationFrame(raf);$('run').textContent=reduced.matches?'Step':'Play'}
+function seek(v){stop();t=lim(v);draw()}
+function tick(now){
+ if(!playing)return
+ t=lim(t+Math.min(140,now-last)*speed/24000);last=now
+ if(t===1)stop()
+ draw();if(playing)raf=requestAnimationFrame(tick)
+}
+const poses=[0,.34,.56,.75,1]
+$('run').onclick=()=>{
+ if(playing)return stop()
+ if(reduced.matches)return seek(poses.find(v=>v>t)??0)
+ if(t>=1)t=0
+ playing=true;last=performance.now();$('run').textContent='Pause';raf=requestAnimationFrame(tick)
+}
+function motion(){stop();$('run').textContent=reduced.matches?'Step':'Play'}
+reduced.onchange=motion
+$('scrub').oninput=e=>seek(e.target.value/1000)
+$('reset').onclick=()=>seek(0)
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=speed+'×'}
+Array.from($('steps').children).forEach((b,i)=>b.onclick=()=>seek(poses[i]))
+function camera(i){
+ if(i===5||i===6)zoom=Math.min(4,Math.max(.5,zoom*(i===6?1.22:1/1.22)))
+ else{
+ view=i===7?0:i;zoom=1;yaw=i===8?.32:[.22,0,0,-.34,.13][view];pitch=i===8?.44:[.48,PI/2,.06,.66,.79][view]
+ }
+ draw()
+}
+Array.from($('views').children).forEach((b,i)=>b.onclick=()=>camera(i))
+document.querySelectorAll('input[type=checkbox]').forEach(e=>e.onchange=draw)
+let drag
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=e}
+cv.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag.clientX)*.007;pitch=Math.min(PI/2,Math.max(.05,pitch-(e.clientY-drag.clientY)*.007));drag=e;draw()}}
+cv.onpointerup=cv.onpointercancel=()=>drag=null
+cv.onwheel=e=>{e.preventDefault();camera(e.deltaY<0?6:5)}
+cv.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=.08*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));pitch=Math.min(PI/2,Math.max(.05,pitch+.07*((e.key==='ArrowUp')-(e.key==='ArrowDown'))));draw()}
+ if(['f','F','+','=','-'].includes(e.key))camera(e.key==='-'?5:e.key.toLowerCase()==='f'?7:6)
+}
+document.onvisibilitychange=()=>{if(document.hidden)stop()}
+new ResizeObserver(draw).observe(cv);motion();draw()
+})()
+</script></html>

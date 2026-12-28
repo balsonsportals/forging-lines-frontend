@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MHFT-10 client drawings</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e4ebe9;color:#143640;font:14px 'Segoe UI',Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}header,footer,.tools,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header,footer{background:white;padding:10px 2vw;justify-content:space-between}h1{font-size:19px;margin:0}small{font:12px Consolas,monospace;color:#00655d}a,button{font:600 13px 'Segoe UI',sans-serif;border:1px solid #c8d6d3;background:white;color:#153f47;text-decoration:none;padding:8px 12px;border-radius:5px;cursor:pointer}a:hover,button:hover{background:#e1f4ef}a.primary,button[aria-pressed=true]{color:white;background:#006961;border-color:#006961}nav{padding:9px 2vw;justify-content:space-between}#tabs{display:flex;gap:4px}main{flex:1;min-height:180px;overflow:auto;overscroll-behavior:contain;padding:10px 16px 18px}img{display:block;margin:auto;box-shadow:0 3px 12px #17353a25}strong{color:#884106}footer{font-size:12px}button:focus-visible,a:focus-visible,main:focus-visible{outline:3px solid #d67800;outline-offset:1px}#note{max-width:720px;line-height:1.5}#scale{min-width:43px;text-align:center}
+@media(max-width:930px){nav{justify-content:center}#tabs{width:100%;justify-content:center}a,button{font-size:12px;padding:7px 6px}header,footer{justify-content:center}#note{text-align:center}h1{font-size:16px}small{display:none}}
+@media(max-width:580px){#tabs button{font-size:11px;padding:7px 4px;flex:1}#tabs{gap:2px}header,footer,nav{padding:6px 4px}main{padding:4px}h1{font-size:14px}footer{font-size:11px}#tabs span{display:block}#note{max-height:78px;overflow:auto}}
+</style>
+<header><div><small>AXLE LINE &nbsp; / &nbsp; CLIENT REVIEW &nbsp; / &nbsp; A3</small><h1>MHFT-10 · Tandem erection drawings</h1></div>
+<div class="tools"><a class="primary" id="pdfSet" download="MHFT-10_Dimensioned_3D_Review.pdf">5-sheet PDF ↓</a><a id="png">Sheet PNG ↓</a><a id="zip" download="MHFT-10_Presentation_Images.zip">All images ↓</a></div></header>
+<nav aria-label="Sheet and magnification"><div id="tabs"></div><div class="tools"><button id="prev" aria-label="Previous drawing">←</button><button id="next" aria-label="Next drawing">→</button><button id="minus" aria-label="Zoom out">−</button><span id="scale"></span><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="width">Width</button></div></nav>
+<main tabindex="0" aria-label="Drawing viewer. Use the arrow keys to scroll and Page Up or Page Down to change sheets."><img id="sheet" draggable="false"></main>
+<footer><div id="note" aria-live="polite"></div><div class="tools"><a href="upend.html">3D lift ↗</a><a href="cranes.html#floor">Setup ↗</a><a href="cranes.html#capacity">Capacity ↗</a><a href="cranes.html#handling">Foundations ↗</a></div></footer>
+<script>
+const assets=@@assets@@
+const $=id=>document.getElementById(id),pane=document.querySelector('main'),img=$('sheet')
+const names=['Overview','Grid plan','Supports','Stages','Radii']
+const notes=['The 350 t and 200 t classes describe the two cranes. Actual hook loads and load sharing for the reported 110 MT frame remain unverified.','Grid 15/G is the model datum. A3 and B2 are shown on proposed fills. The grid ties and actual pit limits require reconciliation.','Eight plates, 50 mm thick per client. Plate plan dimensions and outrigger spreads are illustrative. Support reactions and bearing require verification.','Pickup, 45° rotation, upright transfer, positioning and contact. Both hooks remain connected until seating in the illustration.','Model peak radii are 10.71 m for A and 7.57 m for B. Peaks occur between stage snapshots. The chart covers 911 model samples.']
+let index=0,zoom=1,wide=false
+function url(s,type){return URL.createObjectURL(new Blob([Uint8Array.from(atob(s),x=>x.charCodeAt(0))],{type}))}
+$('pdfSet').href=url(assets.pdf,'application/pdf');$('zip').href=url(assets.zip,'application/zip')
+const images=assets.png.map(s=>url(s,'image/png'))
+function size(){const w=pane.clientWidth-34,h=pane.clientHeight-32;img.style.width=Math.max(100,(wide?w:Math.min(w,h*3000/2122))*zoom)+'px';$('scale').textContent=Math.round(zoom*100)+'%'}
+function reset(v=false){zoom=1;wide=v;size();pane.scrollTo(0,0)}
+function show(i){index=(i+5)%5;img.alt='Sheet '+(index+1)+' · '+names[index]+'. '+notes[index];img.src=$('png').href=images[index];$('png').download='MHFT-Sheet-'+(index+1)+'.png';$('note').innerHTML='<strong>Concept only · No lift release. </strong>'+notes[index];Array.from($('tabs').children).forEach((b,k)=>b.setAttribute('aria-pressed',k===index));reset()}
+names.forEach((n,i)=>{const b=document.createElement('button');b.innerHTML='<span>0'+(i+1)+'</span> '+n;b.onclick=()=>show(i);$('tabs').append(b)})
+$('next').onclick=()=>show(index+1);$('prev').onclick=()=>show(index-1);$('fit').onclick=()=>reset();$('width').onclick=()=>reset(true)
+function magnify(f){let old=zoom;zoom=Math.min(6,Math.max(1,zoom*f));size();for(let [s,d] of [['scrollLeft','clientWidth'],['scrollTop','clientHeight']])pane[s]=(pane[s]+pane[d]/2)*zoom/old-pane[d]/2}
+$('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(1/1.4)
+document.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let id={PageDown:'next',PageUp:'prev','+':'plus','-':'minus','0':'fit'}[e.key];if(id){e.preventDefault();$(id).click()}}
+new ResizeObserver(size).observe(pane);show(0)
+</script></html>
